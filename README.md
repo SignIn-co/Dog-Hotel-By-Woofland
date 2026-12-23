@@ -9,4 +9,7 @@ Preview: https://site.woofland.app (hidden from Google). Live site: https://www.
 - Booking buttons open the Wix assessment calendar (`BOOK`). When the site moves to Wix, point `BOOK`, `REGISTER` and `LOGIN` at the pages that exist there.
 - The Cloudflare Worker `woofland-site-preview` serves the commit named in its `SHA` setting. Pushing alone changes nothing; update `SHA` too. The repository must stay public, because the Worker reads from it.
 
+- Google rating: pages ship with `GOOGLE_RATING` and `GOOGLE_COUNT`, then show the latest reading from `/google-rating.json`. The Worker serves it from the KV key `google-rating` (`{"rating":5,"count":131,"checked":"2026-12-23"}`), refreshed weekly from the Google Business Profile connected in Wix (location `11347635295448979164`).
+- Hotel quote: `assets/quote.js` holds the rules, `src/build.py` the rates. Long-stay discounts apply to the first dog only and never to the Family Suite.
+
 Brand: black `#0a0a0a`, mango yellow `#ffb81c`, cream `#fbf1e2`; Bebas Neue for headlines, DM Sans for text. The opening story plays on a first visit and again after 30 days.
