@@ -28,8 +28,9 @@ uploaded to the Headless site in `wix/wix.config.json`.
 
 - Until the final switch, that site is a preview only: `d5c30296-7d31-4ed1-8863-bab7f76f06ef`. Pages, bookings and forms read the live
   site's data (`9e15d9eb-937f-43cd-b27c-cfb1fb827700`) through its public client id. Previews are hidden from Google by `wix/src/middleware.ts`.
-- Free trial bookings (`assets/booking.js`) go into the Wix Bookings calendar and send Wix's `Schedule` event once. Google Ads counts
-  exactly that event as "Assessment booked (website)", so don't rename or remove it.
+- Free trial bookings (`assets/booking.js`) go into the Wix Bookings calendar. The page reports them as a Wix `Purchase` of a `SERVICE`,
+  which Wix turns into GA4's `schedule` event. Google Ads counts exactly that as "Assessment booked (website)". A plain `Schedule` event
+  reaches Meta but not Google, so don't change it.
 - Contact messages go to the Wix form "Website contact form" (`61663ef0-6029-41b6-85e8-4b44650febc2`) and send a `Lead` event.
 - GA4, Tag Manager, Meta, TikTok and OpenAI tracking are set up in the Wix dashboard and load by themselves. Never add them to the pages too.
 - Blog posts written or edited in Wix show up by themselves (`wix/src/lib/blog.ts`).

@@ -126,8 +126,10 @@ form.addEventListener('submit', async (event) => {
   label.textContent = 'Booking… ';
   try {
     const result = await book();
-    const item = { id: SERVICE, name: NAME, category: 'Assessment & Trial', price: 0, currency: 'NZD', quantity: 1 };
-    track('Schedule', { origin: 'Bookings', bookingId: result.bookingId, orderId: result.orderId, serviceId: SERVICE, name: NAME, price: 0, currency: 'NZD', contents: [item] });
+    // Reported the way Wix's own booking page does it: an order for a SERVICE. Wix turns that into GA4's "schedule" event, which is what
+    // Google Ads counts, and into "Schedule" for Meta and TikTok. A plain Schedule event never reaches Google.
+    track('Purchase', { origin: 'Bookings', id: result.orderId, orderId: result.orderId, bookingId: result.bookingId, revenue: 0, currency: 'NZD',
+      contents: [{ id: SERVICE, name: NAME, category: 'Assessment & Trial', price: 0, currency: 'NZD', quantity: 1, productType: 'SERVICE' }] });
     const dog = form.elements.short_answe_your_dogs_name.value.trim();
     $('bDoneText').textContent = `We’ll see ${dog} on ${day(chosen.localStartDate, { weekday: 'long', day: 'numeric', month: 'long' })} at ${clock(chosen.localStartDate)}, at 137 Wairau Road, Wairau Valley. A confirmation is on its way to ${form.elements.email.value.trim()}.`;
     form.hidden = true;
