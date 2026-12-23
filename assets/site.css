@@ -877,3 +877,8 @@ html[data-theme=light] .qpills span{border-color:#767676}
 .jobs h3{margin:0;font-family:var(--display);font-weight:400;font-size:clamp(1.5rem,2.3vw,2rem);line-height:1.08}.jobs li>span{flex:none;border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;font-size:.86rem;color:var(--muted)}
 .jobs .open{margin-top:.6rem;padding:clamp(1.4rem,3vw,2.2rem);border:0;border-radius:26px;background:#ffb81c;color:#0a0a0a}.jobs .open p{margin:.5rem 0 0;max-width:36rem}.jobs .open .btn{flex:none;color:#fbf1e2}
 @media (max-width:600px){.jobs .open{flex-direction:column;align-items:flex-start}}
+
+.note.regbox{margin:clamp(1.4rem,3vw,2.2rem) 0 clamp(1.4rem,3vw,2.2rem)}
+#rooms .pr small{font-size:.84rem;max-width:13rem}.qcard #qRegNote{margin:.9rem 0 1.1rem}
+@media (max-width:900px){#rooms .pr small{max-width:20rem}}
+.gtable thead small{display:block;font-weight:400;font-size:.78rem;margin-top:.2rem;max-width:15rem}

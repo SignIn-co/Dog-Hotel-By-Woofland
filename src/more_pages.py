@@ -16,6 +16,7 @@ def load(n):
 WORDING = {
     "pages.json": [
         ("A dedicated caregiver sleeps on-site in the room overnight, so your dog is never left alone.", "In our Pack Lounge a caregiver sleeps in the room with the dogs, and there is always someone in the building overnight."),
+        ("busy families, working owners, and regular daycare clients who want", "busy families, working owners, and daycare clients who want"),
         ("In all our boarding and hotel options, a human sleeps in the room with the dogs. This helps dogs feel calmer, safer, and less alone during their overnight stay.", "There is always someone in the building overnight. In the Pack Lounge, a caregiver sleeps in the room with the dogs. For Paw Pods, a team member may also sleep in the room. This helps dogs feel calmer, safer, and less alone during their stay."),
         ("A human sleeps in the room with them overnight, and the room is air-conditioned with air quality checks in place.", "There is always someone in the building overnight, and a team member may also sleep in the room. The room is air-conditioned with air quality checks in place."),
         ("Yes. In all our boarding and hotel options, a human sleeps in the room with the dogs. There is also always someone with them in the building.", "Yes. There is always someone in the building with them. In the Pack Lounge, a caregiver sleeps in the room with the dogs. For Paw Pods, a team member may also sleep in the room."),
@@ -24,6 +25,7 @@ WORDING = {
         ("In all Woofland hotel and boarding options, a human sleeps in the room with the dogs overnight. This is a major part", "In the Pack Lounge, a caregiver sleeps in the room with the dogs overnight. For Paw Pods, a team member may also sleep in the room. This is a major part"),
     ],
     "seo.json": [
+        ("dog boarding from $63/night. Session packs", "dog boarding from $70/night. Session packs"),   # $63 is only for regular daycare dogs
         ("Cage-free overnight stays with a caregiver in the room, plus", "Cage-free overnight stays with someone in the building all night, plus"),
         ("Cage-free care, with a caregiver in the room overnight.", "Cage-free care, with someone in the building all night."),
     ],
@@ -162,9 +164,10 @@ def build(g):
     R = g["RATES"]
     hotel_prices = f'''<section class="sec" id="hotel-pricing" style="padding-top:0"><div class="wrap">
   <div class="eyebrow">Dog hotel</div><h2 class="display h2" style="margin-top:1rem">Per night, <span class="it">per room.</span></h2>
-  <div class="gtable rates"><table><thead><tr><th scope="col">Room</th><th scope="col">Per night</th><th scope="col">Regular daycare dogs</th></tr></thead><tbody>
+  <div class="gtable rates"><table><thead><tr><th scope="col">Room</th><th scope="col">Per night</th><th scope="col">Regular daycare dogs<small>{g["REGULAR_SHORT"]}</small></th></tr></thead><tbody>
   {row(R["lounge"], "Pack Lounge", "a caregiver sleeps in the room")}{row(R["pod"], "Paw Pod", "their own quiet space")}{row(R["suite"], "Alpha Suite", "one price for one or two dogs from the same family")}
   <tr><th scope="row">Third dog in the Family Suite<small>on top of the suite price</small></th><td>${R["suite"]["third"]}</td><td>${R["suite"]["thirdRegular"]}</td></tr></tbody></table></div>
+  <div class="note"><b>What is a regular daycare dog?</b> {g["REGULAR_FULL"]}</div>
 </div></section>'''
     pricing = dhead("Pricing", 'Prices, <span class="it">plain and simple.</span>', "Every daycare and dog hotel price in one place. New dogs start with a free assessment and trial.",
         cls="pr").replace("</div></section>", f'<div class="row">{btn("Book Free Trial")}<a class="btn line mag" href="#quote">Get a hotel quote <i></i></a></div></div></section>') + day_prices + hotel_prices + g["QUOTE"] + notes + cta()

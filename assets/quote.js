@@ -48,7 +48,7 @@
       el.disabled = !allowed; el.parentNode.hidden = !allowed;
       if (!allowed && el.checked) form.elements.regular[dogs].checked = true;
     });
-    $('qRegularLegend').textContent = dogs > 1 ? 'How many are regular daycare dogs?' : 'Is your dog a regular at daycare?';
+    $('qRegularLegend').textContent = dogs > 1 ? 'How many are regular daycare dogs?' : 'Is your dog a regular daycare dog?';
     form.querySelector('[data-one]').textContent = dogs > 1 ? '1' : 'Yes';
     form.querySelector('[data-none]').textContent = dogs > 1 ? 'None' : 'No';
     from.min = today; if (a) to.min = plus(a, 1);
@@ -72,6 +72,7 @@
       return li;
     }));
     $('qTotal').textContent = money(result.total);
+    $('qRegNote').hidden = picked('regular') === '0';
   }
 
   from.addEventListener('change', function () { if (from.value && (!to.value || to.value <= from.value)) to.value = plus(from.value, 1); });

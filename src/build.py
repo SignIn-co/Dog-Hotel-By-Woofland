@@ -40,6 +40,9 @@ CHECKIN = "Check-in is by 12 noon. To keep our dogs’ routines settled, we ask 
 BEFORE = "Dogs need to be at least 12 weeks old, with vaccinations up to date, including kennel cough. Puppies need to be at least two weeks past their final booster, or cleared by their vet. Please avoid a full meal in the 30 minutes before you arrive. An assessment doesn’t guarantee a place, and it isn’t a facility tour: tours run on weekends by arrangement."
 TRANSPORT_FEE = f"A ${TRANSPORT_SURCHARGE} surcharge applies to weekend and public holiday transport."
 POD_NIGHT = "There is always someone in the building overnight, and a team member may also sleep in the room."
+# What "regular" means. Shown beside every mention, because callers ask whether one visit counts.
+REGULAR_SHORT = "daycare at least once a fortnight, for 3 months in a row"
+REGULAR_FULL = "A regular daycare dog has come to Woofland daycare at least once every fortnight, for at least three months in a row. One visit, or a visit now and then, doesn’t count."
 CHECKOUT = f"Check-out is by 10 am. Collection after 10 am costs ${HOTEL_LATE}. After 5 pm, an extra night applies instead."
 
 NAV = [("/dog-daycare", "Dog Daycare"), ("/dog-boarding", "Dog Hotel"), ("/booking-pricing", "Pricing"), ("/dog-farm-adventure-auckland", "Farm Adventure"), ("/about-woofland", "Our Story")]
@@ -386,7 +389,7 @@ home = f'''
           <span class="ff back"><img class="pic" src="/img/lounge2.webp" alt="The home-like lounge at the Woofland Dog Hotel"><span class="fhint"><i></i>Tap to flip back</span></span></span></button>
         <div class="txt"><h3 class="display">Dog <span class="it">Hotel</span></h3><p class="sub">Someone is here with them, every night.</p>
           <p>Home-like overnight stays with plenty of human interaction. In our home-like lounge a caregiver stays and sleeps with the dogs, with private pods for dogs who enjoy their own space.</p>
-          <div class="tags"><span>From ${POD}/night · ${POD_REGULAR} for regulars</span><span>Staff on site day and night</span><span>Cage-free</span></div>
+          <div class="tags"><span>From ${POD}/night</span><span>Staff on site day and night</span><span>Cage-free</span></div>
           <div>{btn("Explore the Hotel", "/dog-boarding")}</div></div>
       </article>
       <article class="panel alsop">
@@ -413,7 +416,7 @@ home = f'''
 
 <section class="sec" id="hotel" aria-label="Dog Hotel rooms"><div class="wrap">
   <div class="svc-head" data-in><div><div class="eyebrow">Dog Hotel by Woofland</div><h2 class="display h2" style="margin-top:1rem"><span class="ln"><span>Three ways</span></span><span class="ln"><span>to <span class="it">stay.</span></span></span></h2></div>
-    <p data-fade>The lower price is for dogs who attend daycare at least once a fortnight for three consecutive months. <a class="tlink" href="/dog-boarding#quote">Get an instant quote</a></p></div>
+    <p data-fade>The lower price is for regular daycare dogs. {REGULAR_FULL} <a class="tlink" href="/dog-boarding#quote">Get an instant quote</a></p></div>
   <a class="room" data-room="0" href="/dog-boarding"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span></h3><p><b class="rn">Pack Lounge</b> &middot; a caregiver sleeps in the room</p><span class="pr">${LOUNGE_REGULAR}&ndash;${LOUNGE}<small>per night</small></span><span class="inl"><img src="/img/lounge2.webp" alt="Home-like lounge" loading="lazy"></span></a>
   <a class="room" data-room="1" href="/dog-boarding"><span class="n">02</span><h3 class="display">Private Pod</h3><p><b class="rn">Paw Pod</b> &middot; for dogs who rest best alone, with someone in the building all night</p><span class="pr">${POD_REGULAR}&ndash;${POD}<small>per night</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></a>
   <a class="room" data-room="2" href="/dog-boarding"><span class="n">03</span><h3 class="display">Family Suite</h3><p><b class="rn">Alpha Suite</b> &middot; dogs from one family, or dogs who need more space</p><span class="pr">${SUITE_REGULAR}&ndash;${SUITE}<small>per night</small></span><span class="inl"><img src="/img/suite.webp" alt="Family suite" loading="lazy"></span></a>
@@ -479,7 +482,7 @@ daycare = phero("Dog Daycare", "Dog Daycare &middot; North Shore, Auckland", '<s
     <div class="price"><div class="k">One-off</div><h3>Single day</h3><div class="amt">${CASUAL_DAY}<small>per day</small></div><p>A full day of supervised play, socialising and rest.</p></div>
     <div class="price"><div class="k">5 sessions</div><h3>5-session pack</h3><div class="amt">${PACK_5}<small>per day</small></div><p>${5 * PACK_5} in total. Valid for 90 days. ${5 * VAN_5} including transport (${VAN_5} per day).</p></div>
     <div class="price top"><div class="k">Most popular</div><h3>10-session pack</h3><div class="amt">${PACK_10}<small>per day</small></div><p>${10 * PACK_10} in total. Use within 180 days. ${10 * VAN_10} including transport (${VAN_10} per day).</p></div>
-    <div class="price"><div class="k">Regulars</div><h3>20-session pack</h3><div class="amt">${PACK_20}<small>per day</small></div><p>${20 * PACK_20} in total, or ${20 * VAN_20:,} including pick-up and drop-off (${VAN_20} per day). Our lowest pack rate.</p></div>
+    <div class="price"><div class="k">Best value</div><h3>20-session pack</h3><div class="amt">${PACK_20}<small>per day</small></div><p>${20 * PACK_20} in total, or ${20 * VAN_20:,} including pick-up and drop-off (${VAN_20} per day). Our lowest pack rate.</p></div>
   </div>
   <div class="note" id="transport"><b>Woof Van pick-up and drop-off.</b> North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville and Westgate: ${DAYCARE_ONE_WAY} each way, or included in a session pack with transport. Huapai, Massey, Ponsonby and Grey Lynn: please contact us for fees. Silverdale, Auckland CBD or any surrounding suburb: <a href="#contact">contact us</a> for a quote. {TRANSPORT_FEE}</div>
   <div class="note"><b>Farm Adventure.</b> Add a Thursday farm visit for ${FARM_PRICE} per eligible dog, on top of daycare. <a href="/dog-farm-adventure-auckland">See how it works</a>.</div>
@@ -517,17 +520,19 @@ QUOTE = f'''
       <p class="qerr" id="qError" role="alert"></p>
       <fieldset><legend>Room</legend>{q_room("lounge", "lounge2", "Pack Lounge", "a caregiver sleeps in the room", " checked")}{q_room("pod", "pod", "Paw Pod", "their own quiet space")}{q_room("suite", "suite", "Alpha Suite", "for dogs from one family")}</fieldset>
       <div class="qtwo"><fieldset><legend>Dogs</legend><div class="qpills">{q_pills("dogs", [("1","1",""),("2","2",""),("3","3","")], "1")}</div></fieldset>
-      <fieldset aria-describedby="qRegularHelp"><legend id="qRegularLegend">Is your dog a regular at daycare?</legend><div class="qpills">{q_pills("regular", [("0","No"," data-none"),("1","Yes"," data-one"),("2","2",""),("3","3","")], "0")}</div></fieldset></div>
-      <p class="qhelp" id="qRegularHelp">A regular has come to daycare at least once a fortnight for three consecutive months.</p>
+      <fieldset aria-describedby="qRegularHelp"><legend id="qRegularLegend">Is your dog a regular daycare dog?</legend><div class="qpills">{q_pills("regular", [("0","No"," data-none"),("1","Yes"," data-one"),("2","2",""),("3","3","")], "0")}</div></fieldset></div>
+      <p class="qhelp" id="qRegularHelp">{REGULAR_FULL} Regular daycare dogs get the lower price shown for each room.</p>
     </div>
     <div class="qcard" id="qCard"><div role="status"><p class="qk">Estimated total</p><p class="qtotal" id="qTotal">&ndash;</p><p class="qroomname"><b id="qRoom">Home-like Lounge</b><span id="qStay"></span></p></div>
       <ul id="qRows"></ul>
+      <p class="qnote" id="qRegNote" hidden>Regular rate: {REGULAR_SHORT}.</p>
       <div class="qrow"><a class="btn dark" href="{BOOK}">New here? Book Free Trial <i></i></a><a class="btn line" href="{LOGIN}">Client? Book online <i></i></a></div>
       <p class="qnote">This is a guide price from our standard rates, not a booking. Transport and extras are separate. We confirm the final price with you.</p>
       <noscript>Please call {PHONE} for a price.</noscript></div>
   </form>
 </div></section>'''
-HOTEL_FAQ = [("x","Does someone really stay overnight?","Yes. In the home-like lounge a caregiver stays and sleeps in the room with the dogs. For private pods, a team member may also sleep in the room. Whichever room you choose, there is always someone in the building."),
+HOTEL_FAQ = [("x","My dog has been to daycare once. Do I get the regular daycare price?",f"Not yet. {REGULAR_FULL} Until then, the standard hotel price applies."),
+ ("x","Does someone really stay overnight?","Yes. In the home-like lounge a caregiver stays and sleeps in the room with the dogs. For private pods, a team member may also sleep in the room. Whichever room you choose, there is always someone in the building."),
  ("x","What should I bring?","Their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home."),
  ("x","Do new dogs need an assessment?","Yes. " + TRIAL + " We confirm stays after a successful trial."),
  ("x","What time is check-in?",CHECKIN),
@@ -543,28 +548,29 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
 </section>
 <section class="sec" id="rooms"><div class="wrap">
   <div class="svc-head"><div><div class="eyebrow">Stay your way</div><h2 class="display h2" style="margin-top:1rem">Three ways to <span class="it">stay.</span></h2></div><p>Different dogs rest differently. We match the room and routine to temperament, social comfort and wellbeing.</p></div>
+  <div class="note regbox"><b>What is a regular daycare dog?</b> {REGULAR_FULL} Regular daycare dogs pay the lower hotel price.</div>
   <div class="room" data-room="0"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span><small>Pack Lounge &middot; a caregiver sleeps in the room</small></h3>
     <p>A shared, home-style space with couches and soft bedding for dogs who enjoy company. Overnight, a team member sleeps in the lounge with them.</p>
-    <span class="pr">${LOUNGE}<small>per night. ${LOUNGE_REGULAR} for regular daycare dogs.</small></span><span class="inl"><img src="/img/lounge2.webp" alt="Home-like lounge" loading="lazy"></span></div>
+    <span class="pr">${LOUNGE}<small>per night. ${LOUNGE_REGULAR} for regular daycare dogs ({REGULAR_SHORT}).</small></span><span class="inl"><img src="/img/lounge2.webp" alt="Home-like lounge" loading="lazy"></span></div>
   <div class="room" data-room="1"><span class="n">02</span><h3 class="display">Private Pod<small>Paw Pod &middot; for dogs who rest best alone, with someone in the building all night</small></h3>
     <p>A cosy private pod for dogs who rest best alone. Climate controlled with monitored airflow, comfortable bedding and gentle lighting. {POD_NIGHT}</p>
-    <span class="pr">${POD}<small>per night. ${POD_REGULAR} for regular daycare dogs.</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></div>
+    <span class="pr">${POD}<small>per night. ${POD_REGULAR} for regular daycare dogs ({REGULAR_SHORT}).</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></div>
   <div class="room" data-room="2"><span class="n">03</span><h3 class="display">Family Suite<small>Alpha Suite &middot; dogs from one family, or dogs who need more space</small></h3>
     <p>Our most spacious and private option, with natural daylight and room for dogs from the same family to stay together. Well suited to longer stays.</p>
-    <span class="pr">${SUITE}<small>per night. ${SUITE_REGULAR} for regular daycare dogs.</small></span><span class="inl"><img src="/img/suite.webp" alt="Family suite" loading="lazy"></span></div>
+    <span class="pr">${SUITE}<small>per night. ${SUITE_REGULAR} for regular daycare dogs ({REGULAR_SHORT}).</small></span><span class="inl"><img src="/img/suite.webp" alt="Family suite" loading="lazy"></span></div>
 </div></section>
 {QUOTE}
 <section class="sec" style="padding-top:0" aria-label="Rates and times"><div class="wrap">
-  <div class="note"><b>Regular daycare rate.</b> For dogs who have attended Woofland at least once every fortnight for a minimum of three consecutive months.</div>
+  <div class="note"><b>Regular daycare dogs.</b> {REGULAR_FULL}</div>
   <div class="note"><b>Pack Lounge and Paw Pod discounts.</b> The second dog gets 10% off and each additional dog gets 5% off. For longer stays, the first dog gets 5% off from 16 nights or 10% off from 31 nights.</div>
-  <div class="note"><b>Alpha Suite.</b> The nightly rate covers one or two dogs from the same family. A third dog costs an extra ${SUITE_THIRD} per night, or ${SUITE_THIRD_REGULAR} at the regular daycare rate. The suite is excluded from multi-dog and long-stay discounts.</div>
+  <div class="note"><b>Alpha Suite.</b> The nightly rate covers one or two dogs from the same family. A third dog costs an extra ${SUITE_THIRD} per night, or ${SUITE_THIRD_REGULAR} for a regular daycare dog ({REGULAR_SHORT}). The suite is excluded from multi-dog and long-stay discounts.</div>
   <div class="note" id="times"><b>Check-in.</b> {CHECKIN}</div>
   <div class="note"><b>Check-out.</b> {CHECKOUT}</div>
   <div class="note"><b>Hotel transport.</b> North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville and Westgate: ${HOTEL_ONE_WAY} one way, ${HOTEL_RETURN} return. Huapai, Massey, Silverdale, Ponsonby, Grey Lynn and Auckland CBD: price on request, please <a href="#contact">contact us</a>. {TRANSPORT_FEE}</div>
 </div></section>
 <div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite.webp" alt=""></div>
 ''' + faq(HOTEL_FAQ) + cta("Planning a trip? <span class=\"it\">Start here.</span>", "Book a free trial and assessment, and we will help you choose the right room for your dog.")
-page("dog-boarding", "Dog Boarding Auckland | Cage-Free, Overnight Carer | Woofland", f"Cage-free dog boarding in Auckland from ${POD_REGULAR}/night. In the home-style lounge a caregiver sleeps in the room, and someone is in the building all night. Book today.", hotel, HOTEL_FAQ)
+page("dog-boarding", "Dog Boarding Auckland | Cage-Free, Overnight Carer | Woofland", f"Cage-free dog boarding in Auckland from ${POD}/night. In the home-style lounge a caregiver sleeps in the room, and someone is in the building all night. Book today.", hotel, HOTEL_FAQ)
 
 # ---------------- FARM ----------------
 FARM_FAQ = [("x","Is Farm Adventure included in daycare?",f"No. The Thursday farm visit costs ${FARM_PRICE} per eligible dog in addition to the usual daycare fee."),
@@ -593,7 +599,7 @@ osteo = phero("Osteopathy &amp; Mobility", "Animal osteopathy, Auckland", '<span
   <div><div class="eyebrow">Meet Julie Garreau</div><h2 class="display h2">Trained in <span class="it">France.</span></h2>
     <p>Julie holds a degree in animal osteopathy from France, validated by the National Council of the Order of Veterinarians in France. She may use animal osteopathy, dry needling and cold laser therapy within her training and professional scope.</p>
     <p>Owners may consider it for dogs showing stiffness, reduced flexibility, slower rising, sensitivity after activity or ageing-related mobility changes.</p></div>
-  <div class="cell" style="min-height:22rem;background:radial-gradient(90% 80% at 30% 20%,rgba(255,184,28,.18),transparent 70%),var(--char)"><div class="k">Convenient for regulars</div><div><h3>Booked alongside daycare or a hotel stay.</h3><p>Contact Woofland to check upcoming consultation availability.</p></div><img class="dogi" src="/img/d4.webp" alt="" loading="lazy" style="width:200px;top:1.6rem;right:1.4rem;bottom:auto"></div>
+  <div class="cell" style="min-height:22rem;background:radial-gradient(90% 80% at 30% 20%,rgba(255,184,28,.18),transparent 70%),var(--char)"><div class="k">Easy to combine</div><div><h3>Booked alongside daycare or a hotel stay.</h3><p>Contact Woofland to check upcoming consultation availability.</p></div><img class="dogi" src="/img/d4.webp" alt="" loading="lazy" style="width:200px;top:1.6rem;right:1.4rem;bottom:auto"></div>
 </div>
 <div class="wrap"><div class="note"><b>Important note.</b> Julie Garreau is not registered as an osteopath in New Zealand. Animal osteopathy consultations at Woofland do not replace veterinary diagnosis, veterinary treatment or emergency veterinary care. If your dog is unwell, injured or in pain, please contact your veterinarian first.</div></div></section>
 ''' + cta("Ask about an <span class=\"it\">appointment.</span>", f"Call {PHONE} or email {EMAIL} to check upcoming consultation dates.", ("Ask about an appointment", OSTEO_MAIL))
