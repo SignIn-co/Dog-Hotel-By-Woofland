@@ -5,8 +5,29 @@ import datetime, html, json, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))
 def load(n):
     with open(os.path.join(HERE, "content", n)) as f:
-        return json.load(f)
+        t = f.read()
+    for old, new in WORDING.get(n, []):
+        assert t.count(old) == 1, (n, t.count(old), old[:60])
+        t = t.replace(old, new)
+    return json.loads(t)
 
+# Wording changed since the text was read from the live site (Orhan, 23 December 2026: a caregiver always sleeps in the
+# Pack Lounge; for Paw Pods someone is always in the building and may also sleep in the room).
+WORDING = {
+    "pages.json": [
+        ("A dedicated caregiver sleeps on-site in the room overnight, so your dog is never left alone.", "In our Pack Lounge a caregiver sleeps in the room with the dogs, and there is always someone in the building overnight."),
+        ("In all our boarding and hotel options, a human sleeps in the room with the dogs. This helps dogs feel calmer, safer, and less alone during their overnight stay.", "There is always someone in the building overnight. In the Pack Lounge, a caregiver sleeps in the room with the dogs. For Paw Pods, a team member may also sleep in the room. This helps dogs feel calmer, safer, and less alone during their stay."),
+        ("A human sleeps in the room with them overnight, and the room is air-conditioned with air quality checks in place.", "There is always someone in the building overnight, and a team member may also sleep in the room. The room is air-conditioned with air quality checks in place."),
+        ("Yes. In all our boarding and hotel options, a human sleeps in the room with the dogs. There is also always someone with them in the building.", "Yes. There is always someone in the building with them. In the Pack Lounge, a caregiver sleeps in the room with the dogs. For Paw Pods, a team member may also sleep in the room."),
+    ],
+    "posts.json": [
+        ("In all Woofland hotel and boarding options, a human sleeps in the room with the dogs overnight. This is a major part", "In the Pack Lounge, a caregiver sleeps in the room with the dogs overnight. For Paw Pods, a team member may also sleep in the room. This is a major part"),
+    ],
+    "seo.json": [
+        ("Cage-free overnight stays with a caregiver in the room, plus", "Cage-free overnight stays with someone in the building all night, plus"),
+        ("Cage-free care, with a caregiver in the room overnight.", "Cage-free care, with someone in the building all night."),
+    ],
+}
 def build(g):
     OUT, LIVE, SITE, PRODUCTION = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"]
     BOOK, REGISTER, LOGIN = g["BOOK"], g["REGISTER"], g["LOGIN"]
@@ -232,11 +253,14 @@ def build(g):
   <iframe class="gform" src="{form}" title="Woofland client registration form" loading="lazy"></iframe></div></section>'''
     out("new-dog-registration", *SEO["/new-dog-registration"], reg)
     mail = "mailto:careers@woofland.co.nz?subject=Working%20at%20Woofland"
+    jobs = "".join(f'<li><h3>{t}</h3><span>Position filled</span></li>' for t in ("Dog Handler", "In-House Dog Handler", "In-House Dog Daycare Manager", "Canine Transport Specialist"))
     careers = phero("Careers", "Careers", 'Join the <span class="it">Woofland team.</span>', "At Woofland, we know that working with dogs is more than just a job. If you’re dedicated to exceptional care and want to be part of a team that truly makes a difference to dogs and their owners, we’d like to hear from you.", "/img/play3.webp", "A Woofland team member with happy dogs", "Careers", "", ("Send us your CV", mail)).replace('class="phero"', 'class="phero guide"', 1) + f'''
+<section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Our <span class="it">positions.</span></h2></div><div class="gintro"><p>These roles are filled at the moment. If you think you’re a good fit for Woofland, we’d still like to hear from you.</p></div></div>
+  <ul class="jobs">{jobs}<li class="open"><div><h3>Think you’re a good fit?</h3><p>Please contact us. Tell us a little about yourself and your experience with dogs, and attach your CV if you have one.</p></div><a class="btn dark" href="{mail}">Contact us <i></i></a></li></ul></div></section>
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">What we <span class="it">look for.</span></h2></div><div class="gintro"><p>Email your CV and a short cover letter to <a href="{mail}">careers@woofland.co.nz</a>. Tell us about your experience and why you’d be a great fit.</p></div></div>
   <div class="feat g3">{cell("Care", "A genuine love for dogs", "And a real commitment to their care and wellbeing, with dogs of every size.")}{cell("Attention", "Calm, watchful handling", "You notice behaviour and comfort, and act early.")}{cell("Teamwork", "Reliable and positive", "Clear communication with the team and with dog owners. Previous dog care experience helps, but it isn’t essential.")}</div>
   <div class="note"><b>You’ll need</b> the right to work in New Zealand. Roles that involve transport also need a full driver’s licence and a clean driving record.</div></div></section>'''
-    out("careers", "Careers | Woofland Dog Daycare & Hotel", "Looking for a career in dog care? Woofland is a team of passionate dog lovers on Auckland's North Shore. Send us your CV.", careers)
+    out("careers", "Careers | Woofland Dog Daycare & Hotel", "Looking for a career in dog care? Our current roles are filled, but if you think you're a good fit for our North Shore team, we'd like to hear from you.", careers)
     thanks = dhead("Thank you", 'Thank you for <span class="it">reaching out!</span>', "We’ve received your request and one of our team members will get back to you shortly.") + f'<section class="gsec gtop"><div class="wrap"><div class="row"><a class="btn" href="/">Back to the home page <i></i></a><a class="btn line" href="https://www.instagram.com/wooflandnz/">See the pack on Instagram <i></i></a></div></div></section>'
     for n in ("thanks-gads", "thanks-for-submitting-assesment"):
         out(n, "Thank you | Woofland Dog Daycare & Hotel", "Thanks for your submission. We'll be in touch soon.", thanks)
