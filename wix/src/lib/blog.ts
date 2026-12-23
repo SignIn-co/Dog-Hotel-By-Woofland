@@ -20,7 +20,7 @@ async function call(path: string, init: { method: string; body?: unknown }): Pro
 }
 
 /** Every published post, newest first; null when Wix can't be reached, so the page can fall back to the stored posts. */
-async function list(): Promise<Raw[] | null> {
+export async function list(): Promise<Raw[] | null> {
   try {
     const { data } = await call('/posts/query', { method: 'POST', body: { query: { sort: [{ fieldName: 'firstPublishedDate', order: 'DESC' }], paging: { limit: 100 } } } });
     return data?.posts?.length ? data.posts : null;

@@ -78,7 +78,7 @@ SERVICES = {"/dog-daycare": "Dog Daycare", "/dog-boarding": "Dog Hotel and Board
 
 def head(title, desc, path, faqs=()):
     title, desc = html.escape(title, quote=True), html.escape(desc, quote=True)
-    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION and path != "/404" else '<meta name="robots" content="noindex,nofollow">'
+    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION and path not in ("/404", "/thanks-gads", "/thanks-for-submitting-assesment") else '<meta name="robots" content="noindex,nofollow">'
     return f'''<!doctype html>
 <html lang="en-NZ">
 <head>
