@@ -282,7 +282,7 @@ def build(g):
         return re.sub(r'(<a class="btn"[^>]*>)(.*?)</a>', r"\1\2 <i></i></a>", h)
     def card(slug, eager=False):
         p = posts[slug]; c = next((cats[i][0] for i in p["cats"] or [] if i in cats), "Woofland")
-        return f'''<article class="bcard"><a href="/post/{slug}"><img src="{wix(p["cover"], 640, 430)}" width="640" height="430" alt=""{"" if eager else ' loading="lazy"'}><span class="k">{html.escape(c)}</span><h2>{html.escape(p["title"], quote=False)}</h2><p>{html.escape(p["excerpt"] or "", quote=False)}</p><time datetime="{p["first"][:10]}">{nice(p["first"])}</time></a></article>'''
+        return f'''<article class="bcard"><a href="/post/{slug}"><img src="{wix(p["cover"], 720, 405)}" width="720" height="405" alt=""{"" if eager else ' loading="lazy"'}><span class="k">{html.escape(c)}</span><h2>{html.escape(p["title"], quote=False)}</h2><p>{html.escape(p["excerpt"] or "", quote=False)}</p><time datetime="{p["first"][:10]}">{nice(p["first"])}</time></a></article>'''
     order = sorted(posts, key=lambda s: posts[s]["first"], reverse=True)
     chips = lambda on: '<nav class="glinks bcats" aria-label="Blog topics">' + "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == on else ""}>{html.escape(t)}</a>' for h, t in [("/blog", "All posts")] + [("/blog/categories/" + s, l) for l, s in cats.values()]) + "</nav>"
     def index(name, h1, lead, slugs, title, desc):
