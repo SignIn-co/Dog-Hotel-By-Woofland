@@ -259,7 +259,7 @@ img{display:block;max-width:100%}a{color:inherit;text-decoration:none}button{fon
 
 /* footer */
 .foot{background:#080504;padding-top:clamp(3.5rem,7vw,6rem);overflow:clip;position:relative}
-.foot .top{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.3fr;gap:2.5rem}
+.foot .top{display:grid;grid-template-columns:1.25fr 1fr 1.25fr;gap:2.5rem}
 .foot .brandf img{width:66px;margin-bottom:1.1rem}
 .foot .brandf p{font-family:var(--display);font-stretch:112%;font-weight:700;font-size:1.35rem;line-height:1.1;margin:0 0 1.2rem;max-width:16rem}
 .foot h5{margin:0 0 1rem;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--amber);font-weight:500}
@@ -570,3 +570,58 @@ body{background:radial-gradient(80rem 50rem at 110% -10%,rgba(255,184,28,.10),tr
 .prem{display:inline-block;vertical-align:middle;margin-left:.5rem;padding:.25rem .65rem;border-radius:999px;background:var(--amber);color:#0a0a0a;font-family:var(--body);font-size:.72rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;line-height:1.2;position:relative;top:-.3em}
 .room .rn{color:var(--amber);font-weight:600}
 .room h3 small{font-family:var(--body);font-weight:500;font-stretch:100%;font-size:clamp(.9rem,1.2vw,1.05rem);letter-spacing:0;line-height:1.4;color:var(--muted)}
+
+/* Return visits keep the main message and actions above the services. */
+.quick-landing .hero { height: auto; }
+.quick-landing .hstage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 7rem 0 5.8rem;
+}
+.quick-landing .hslide[data-s="0"] { position: relative; bottom: auto; }
+.quick-landing .hslide .ln > span,
+.quick-landing .hslide [data-fade] { transition: none; }
+.quick-landing .hshade {
+  background: linear-gradient(0deg, rgba(0,0,0,.9), transparent 85%),
+              linear-gradient(90deg, rgba(0,0,0,.45), transparent);
+}
+.quick-landing .loader, .quick-landing .hill, .quick-landing .hstory,
+.quick-landing .hmeta, .quick-landing #gl, .quick-landing .hslide:not([data-s="0"]),
+.quick-landing .skip-label, html:not(.quick-landing) .replay-label { display: none; }
+.quick-landing .hfall { display: block !important; }
+.quick-landing .hslide .row { flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .quick-landing .hstage { padding-bottom: 7.5rem; }
+  .quick-landing .skip { left: var(--gut); right: auto; }
+}
+
+.contact {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1.25fr;
+  gap: 1.6rem 2.5rem;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 2.5rem;
+  margin-bottom: 2.5rem;
+  scroll-margin-top: 7rem;
+}
+.contact h2, .contact h3 {
+  font: 700 1.3rem/1.15 var(--display);
+  color: var(--cream);
+  margin: 0 0 .7rem;
+}
+.contact p { margin: 0; color: var(--muted); line-height: 1.7; }
+.contact a, .note a, .mfoot p a, .cta p a {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.contact a { display: inline-block; color: var(--amber); padding: .35rem 0; }
+.contact a:hover { color: var(--cream); }
+#rooms, #pricing, #transport { scroll-margin-top: 6.5rem; }
+@media (max-width: 900px) {
+  .contact { grid-template-columns: 1fr; }
+  .contact a { padding-block: .55rem; }
+}

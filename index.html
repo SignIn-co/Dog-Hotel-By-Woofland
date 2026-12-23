@@ -16,6 +16,23 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Grotesk:wght@400;500;600&display=swap">
+<script>
+/* Decide before layout so a return visit never flashes the story loader. */
+function wooflandReturningVisit() {
+  try {
+    const key = 'wf-story-first-visit';
+    const now = Date.now();
+    const firstVisit = Number(localStorage.getItem(key));
+    const period = 30 * 24 * 60 * 60 * 1000;
+    if (firstVisit > 0 && now >= firstVisit && now - firstVisit < period) return true;
+    localStorage.setItem(key, String(now));
+  } catch (error) {
+    // Visitors who block storage can still watch or skip the story.
+  }
+  return false;
+}
+if (wooflandReturningVisit()) document.documentElement.classList.add('quick-landing');
+</script>
 <link rel="preload" as="image" href="/img/hero2.webp" fetchpriority="high">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -34,9 +51,10 @@
     <a href="/farm-adventure"><small>04</small>Farm Adventure</a>
     <a href="/dog-osteopathy"><small>05</small>Osteopathy &amp; Mobility</a>
     <a href="/about"><small>06</small>Our Story</a>
+    <a href="#contact"><small>07</small>Contact</a>
   </nav>
   <div class="mfoot"><div class="row"><a class="btn mag " href="https://www.woofland.co.nz/booking-pricing">Book Free Trial <i></i></a><a class="btn line" href="https://www.woofland.co.nz/client-login">Client Login <i></i></a></div>
-  <p>0800 147 369 &middot; info@woofland.co.nz<br>137 Wairau Road, Wairau Valley, Auckland</p></div>
+  <p><a href="tel:0800147369">0800 147 369</a> &middot; <a href="mailto:info@woofland.co.nz">info@woofland.co.nz</a><br><a href="https://www.google.com/maps/dir/?api=1&amp;destination=137+Wairau+Road%2C+Wairau+Valley%2C+Auckland+0627">137 Wairau Road, Wairau Valley, Auckland</a></p></div>
 </div>
 <div class="runner" id="runner" aria-hidden="true"><div class="trk"><i id="rfill"></i></div>
   <div class="dg" id="rdog"><div class="rspr" id="rspr"></div><img decoding="async" data-p="sleep" id="rslp" src="/img/d6.webp" alt="" style="opacity:0"></div></div>
@@ -51,19 +69,19 @@
         <div class="hsc" id="hE"><span class="hp hm"><i class="hms" style="background-position-y:0%"></i></span><p>They followed us.</p></div>
         <div class="hsc" id="hM"><span class="hp hm"><i class="hms" style="background-position-y:50%"></i></span><p>They walked with us.</p></div>
         <div class="hsc" id="hT"><span class="hp hm"><i class="hms" style="background-position-y:100%"></i></span><p>They played with us.</p></div>
-        <div class="hsc" id="hC"><span class="hcouch"><img decoding="async" src="/media/couch" alt=""></span><p>Now they are family.</p></div>
+        <div class="hsc" id="hC"><span class="hcouch"><img decoding="async" data-src="/media/couch" alt=""></span><p>Now they are family.</p></div>
         <svg class="hbone" id="hbone" viewBox="0 0 40 16" aria-hidden="true"><path d="M8 5h24a4 4 0 1 1 3 3 4 4 0 1 1-3 3H8a4 4 0 1 1-3-3 4 4 0 1 1 3-3z" fill="#fbeedd"/></svg>
         <i class="hball" id="hball"></i>
         <svg class="hleash" aria-hidden="true"><g id="hleashg"><path id="hleashp" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle id="hclip" r="5" fill="#fbeedd"/></g></svg>
         <div class="hgrass"></div><div class="hdog" id="hdog"><div class="hspr" id="hspr"></div><img decoding="async" class="hslp" id="hslp" src="/img/d6.webp" alt=""></div>
       </div>
     </div>
-    <button class="skip" id="skip" type="button" aria-label="Skip ahead, past the intro story"><span class="sk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5-7.5-2 7.5-2z" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.6" fill="#0a0a0a"/></svg></span><span class="sk-tx"><small>In a hurry?</small>Skip Ahead</span><span class="sk-ar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+    <button class="skip" id="skip" type="button" aria-label="Skip ahead, past the intro story"><span class="sk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5-7.5-2 7.5-2z" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.6" fill="#0a0a0a"/></svg></span><span class="sk-tx skip-label"><small>In a hurry?</small>Skip Ahead</span><span class="sk-tx replay-label">Experience the Story</span><span class="sk-ar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div class="hslide" data-s="0"><div class="wrap">
       <div class="eyebrow" data-fade>Premium Dog Daycare and Hotel &middot; North Shore, Auckland</div>
       <h1 class="display"><span class="ln"><span>Where dogs</span></span><span class="ln"><span>are <span class="it">dogs.</span></span></span></h1>
       <p class="lead" data-fade data-d="1">Real play by day, a real person beside them at night.</p>
-      <p class="proof" data-fade data-d="1"><span>From <b>$45</b> a day</span><i></i><span><span class="pst" aria-hidden="true">&#9733;</span> <b data-gr="rating">5.0</b> on Google <a href="https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ">(<span data-gr="count">125</span> reviews)</a></span><i></i><span>Free trial day</span></p>
+      <p class="proof" data-fade data-d="1"><span>From <b>$45</b> a day with a pack</span><i></i><span><span class="pst" aria-hidden="true">&#9733;</span> <b data-gr="rating">5.0</b> on Google <a href="https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ">(<span data-gr="count">125</span> reviews)</a></span><i></i><span>Free assessment</span></p>
       <div class="row" data-fade data-d="2"><a class="btn mag " href="https://www.woofland.co.nz/booking-pricing">Book Free Trial <i></i></a><a class="btn line mag" href="#services">Explore Woofland <i></i></a></div>
     </div></div>
     <div class="hslide" data-s="1"><div class="wrap">
@@ -101,7 +119,7 @@
           <span class="ff back"><img decoding="async" loading="lazy" srcset="/img/space-m.webp 1080w, /img/space.webp 1448w" sizes="(max-width:900px) 100vw, 60vw" width="1448" height="1086" class="pic" src="/img/space.webp" alt="A Woofland team member with dogs on the daycare floor"><span class="fhint"><i></i>Tap to flip back</span></span></span></button>
         <div class="txt"><h3 class="display">Dog <span class="it">Daycare</span></h3><p class="sub">Days designed around your dog.</p>
           <p>Designed for movement, balance and positive social play. Structured activities, rest time and supervised interaction in a safe, calm, cage-free environment.</p>
-          <div class="tags"><span>From $45 a day</span><span>7am to 7pm, Mon to Fri</span><span>Small playgroups</span></div>
+          <div class="tags"><span>From $45/day with a pack</span><span>7am to 7pm, Mon to Fri</span><span>Small playgroups</span></div>
           <div><a class="btn mag " href="/dog-daycare">Explore Daycare <i></i></a></div></div>
       </article>
       <article class="panel">
@@ -110,14 +128,14 @@
           <span class="ff back"><img decoding="async" loading="lazy" width="1200" height="1097" class="pic" src="/img/lounge.webp" alt="The home-like lounge at the Woofland Dog Hotel"><span class="fhint"><i></i>Tap to flip back</span></span></span></button>
         <div class="txt"><h3 class="display">Dog <span class="it">Hotel</span></h3><p class="sub">Someone sleeps beside them, every night.</p>
           <p>Home-like overnight stays with plenty of human interaction. In our home-like lounge a caregiver stays and sleeps with the dogs, with private pods for dogs who enjoy their own space.</p>
-          <div class="tags"><span>From $63 a night</span><span>Staff on site day and night</span><span>Cage-free</span></div>
+          <div class="tags"><span>From $70/night · $63 for regulars</span><span>Staff on site day and night</span><span>Cage-free</span></div>
           <div><a class="btn mag " href="/dog-hotel">Explore the Hotel <i></i></a></div></div>
       </article>
       <article class="panel alsop">
         <div class="eyebrow">Also at Woofland</div>
         <h3 class="display">A little <span class="it">extra.</span></h3>
         <div class="g">
-          <a class="mini" href="/farm-adventure"><img decoding="async" src="/img/d3.webp" alt="" loading="lazy"><div><h4>Farm Adventure</h4><p>At least two hours with paws on a real farm, added to a daycare day.</p></div></a>
+          <a class="mini" href="/farm-adventure"><img decoding="async" src="/img/d3.webp" alt="" loading="lazy"><div><h4>Farm Adventure</h4><p>Add a farm visit to daycare for $30 per eligible dog.</p></div></a>
           <a class="mini" href="/dog-osteopathy"><img decoding="async" src="/img/d4.webp" alt="" loading="lazy"><div><h4>Osteopathy &amp; Mobility</h4><p>Gentle support for movement and comfort with a visiting practitioner.</p></div></a>
           <a class="mini" href="/dog-daycare#transport"><img decoding="async" src="/img/d8.webp" alt="" loading="lazy"><div><h4>Woof Van</h4><p>Pick-up and drop-off across the North Shore and beyond.</p></div></a>
         </div>
@@ -137,7 +155,7 @@
 
 <section class="sec" id="hotel" aria-label="Dog Hotel rooms"><div class="wrap">
   <div class="svc-head" data-in><div><div class="eyebrow">Dog Hotel by Woofland</div><h2 class="display h2" style="margin-top:1rem"><span class="ln"><span>Three ways</span></span><span class="ln"><span>to <span class="it">stay.</span></span></span></h2></div>
-    <p data-fade>Different dogs rest differently. We match the room and routine to temperament, social comfort and wellbeing.</p></div>
+    <p data-fade>The lower price is for dogs who attend daycare at least once a fortnight for three consecutive months.</p></div>
   <a class="room" data-room="0" href="/dog-hotel"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span></h3><p><b class="rn">Pack Lounge</b> &middot; a caregiver sleeps in the room</p><span class="pr">$80&ndash;$90<small>per night</small></span><span class="inl"><img decoding="async" width="1200" height="1097" src="/img/lounge.webp" alt="Home-like lounge" loading="lazy"></span></a>
   <a class="room" data-room="1" href="/dog-hotel"><span class="n">02</span><h3 class="display">Private Pod</h3><p><b class="rn">Paw Pod</b> &middot; for dogs who rest best alone, with someone checking on them through the night</p><span class="pr">$63&ndash;$70<small>per night</small></span><span class="inl"><img decoding="async" width="1200" height="900" src="/img/pod.webp" alt="Private pod" loading="lazy"></span></a>
   <a class="room" data-room="2" href="/dog-hotel"><span class="n">03</span><h3 class="display">Family Suite</h3><p><b class="rn">Alpha Suite</b> &middot; dogs from one family, or dogs who need more space</p><span class="pr">$160&ndash;$180<small>per night</small></span><span class="inl"><img decoding="async" width="1200" height="900" src="/img/suite.webp" alt="Family suite" loading="lazy"></span></a>
@@ -168,15 +186,15 @@
   <h2 class="display h2">Three steps to join <span class="it">the pack.</span></h2>
   <p class="lead" style="margin-top:1.2rem">Every dog starts the same way, so every dog here is safe and settled.</p>
   <ol class="steps3">
-    <li class="st3"><img decoding="async" src="/img/d0.webp" alt="" loading="lazy"><b>1</b><h3>Come for a free assessment</h3><p>Bring your dog in for a free trial visit. We meet them, show them around and check they are happy with us.</p><a class="btn mag " href="https://www.woofland.co.nz/booking-pricing">Book free assessment <i></i></a></li>
-    <li class="st3"><img decoding="async" src="/img/d1.webp" alt="" loading="lazy"><b>2</b><h3>Register your dog</h3><p>After the assessment, fill in one short form with your dog's details. It takes a few minutes.</p><a class="btn line mag" href="https://www.woofland.co.nz/client-login">Register your dog <i></i></a></li>
+    <li class="st3"><img decoding="async" src="/img/d0.webp" alt="" loading="lazy"><b>1</b><h3>Come for a free assessment</h3><p>The free assessment takes 15 to 30 minutes. If your dog is comfortable and ready to join the group, they’ll stay for a free trial of around two hours that day.</p><a class="btn mag " href="https://www.woofland.co.nz/booking-pricing">Book free assessment <i></i></a></li>
+    <li class="st3"><img decoding="async" src="/img/d1.webp" alt="" loading="lazy"><b>2</b><h3>Register your dog</h3><p>Once your dog has passed the trial, fill in one short form with your dog's details. It takes a few minutes.</p><a class="btn line mag" href="https://www.woofland.co.nz/client-login">Register your dog <i></i></a></li>
     <li class="st3"><img decoding="async" src="/img/d3.webp" alt="" loading="lazy"><b>3</b><h3>Book daycare or a hotel stay</h3><p>Once registered, book the days and nights you need online, any time.</p><a class="btn line mag" href="https://www.woofland.co.nz/client-login">Book a day or a stay <i></i></a></li>
   </ol>
 </div></section>
 <section class="sec faq" aria-label="Questions"><div class="wrap grid">
   <div class="left"><div class="eyebrow">Good to know</div><h2 class="display h2" style="margin-top:1rem">Questions, <span class="it">answered.</span></h2><div class="chips"><button data-cat="all" class="on">All</button><button data-cat="general">General</button><button data-cat="hotel">Hotel</button><button data-cat="farm">Farm</button><button data-cat="health">Health</button></div></div>
   <div><div class="qa open" data-cat="general"><button aria-expanded="true"><small>01</small><span>Are all dog breeds welcome at Woofland?</span><i></i></button><div class="a"><div><p>Absolutely. We welcome all breeds, as long as they are friendly, social and up to date with their vaccinations. Each dog is assessed before joining group play.</p></div></div></div><div class="qa" data-cat="general"><button aria-expanded="false"><small>02</small><span>What are your opening hours?</span><i></i></button><div class="a"><div><p>Our standard hours are 7:00 am to 7:00 pm, Monday to Friday. Hotel drop-offs and pick-ups are available by arrangement.</p></div></div></div><div class="qa" data-cat="general"><button aria-expanded="false"><small>03</small><span>How do you handle dogs with different personalities?</span><i></i></button><div class="a"><div><p>We group dogs by energy level and temperament, so everyone enjoys a safe and positive experience.</p></div></div></div><div class="qa" data-cat="hotel"><button aria-expanded="false"><small>04</small><span>Do you provide overnight care?</span><i></i></button><div class="a"><div><p>Yes. We offer both home-like stays and private pods. In our home-like lounge, a caregiver stays and sleeps with the dogs overnight.</p></div></div></div><div class="qa" data-cat="hotel"><button aria-expanded="false"><small>05</small><span>What should I bring for my dog's stay?</span><i></i></button><div class="a"><div><p>Please bring their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home.</p></div></div></div><div class="qa" data-cat="farm"><button aria-expanded="false"><small>06</small><span>Can my dog join the Farm Adventure from Wairau?</span><i></i></button><div class="a"><div><p>Yes. Dogs attending daycare at Wairau travel to the farm in the Woof Van when Farm Adventure is booked in advance.</p></div></div></div><div class="qa" data-cat="health"><button aria-expanded="false"><small>07</small><span>Which vaccinations does my dog need?</span><i></i></button><div class="a"><div><p>Your dog must be up to date with core vaccinations, including kennel cough, to attend Woofland.</p></div></div></div><div class="qa" data-cat="health"><button aria-expanded="false"><small>08</small><span>Is Woofland fully supervised?</span><i></i></button><div class="a"><div><p>Yes. Trained team members are always on hand to monitor play, keep everyone safe and offer comfort.</p></div></div></div></div></div></section>
-<section class="cta" id="contact" aria-label="Book">
+<section class="cta" aria-label="Book">
   <div class="word display" id="ctaWord" aria-hidden="true">Woofland Woofland</div>
   <div class="wrap"><div class="grid">
     <div><h2 class="display">Ready to treat your dog to a place <span class="it">they'll love?</span></h2><p>Book now and let the fun begin at Woofland, where dogs are dogs.</p>
@@ -186,12 +204,26 @@
 </section>
 </main><footer class="foot">
   <div class="wrap">
+    <section class="contact" id="contact" aria-labelledby="contact-title" tabindex="-1">
+      <div>
+        <h2 id="contact-title">Contact Woofland</h2>
+        <p><a href="tel:0800147369">0800 147 369</a><br><a href="mailto:info@woofland.co.nz">info@woofland.co.nz</a></p>
+      </div>
+      <div>
+        <h3>Visit us</h3>
+        <p>137 Wairau Road, Wairau Valley<br>Auckland 0627</p>
+        <a href="https://www.google.com/maps/dir/?api=1&amp;destination=137+Wairau+Road%2C+Wairau+Valley%2C+Auckland+0627">Get directions</a>
+      </div>
+      <div>
+        <h3>Opening hours</h3>
+        <p>Daycare Monday to Friday, 7 am to 7 pm<br>Hotel drop-off and pick-up by arrangement</p>
+      </div>
+    </section>
     <div class="top">
       <div class="brandf"><img decoding="async" loading="lazy" src="/img/logo.webp" alt="Woofland"><p>Where dogs are dogs.</p>
         <ul><li>Dog Daycare &amp; Hotel</li><li>North Shore, Auckland</li></ul></div>
       <div><h5>Services</h5><ul><li><a href="/dog-daycare">Dog Daycare</a></li><li><a href="/dog-hotel">Dog Hotel</a></li><li><a href="/farm-adventure">Farm Adventure</a></li><li><a href="/dog-osteopathy">Osteopathy &amp; Mobility</a></li><li><a href="/dog-daycare#transport">Woof Van transport</a></li></ul></div>
-      <div><h5>Woofland</h5><ul><li><a href="/about">Our story</a></li><li><a href="https://www.woofland.co.nz/booking-pricing">Booking &amp; pricing</a></li><li><a href="https://www.woofland.co.nz/client-login">Client login</a></li><li><a href="https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a></li></ul></div>
-      <div><h5>Visit</h5><ul><li class="sel">137 Wairau Road, Wairau Valley, Auckland 0627</li><li class="sel">0800 147 369</li><li class="sel">info@woofland.co.nz</li><li>Monday to Friday, 7:00 am to 7:00 pm</li><li>Hotel drop-off and pick-up by arrangement</li></ul></div>
+      <div><h5>Woofland</h5><ul><li><a href="/about">Our story</a></li><li><a href="/dog-daycare#pricing">Daycare pricing</a></li><li><a href="/dog-hotel#rooms">Hotel pricing</a></li><li><a href="https://www.woofland.co.nz/client-login">Client login</a></li><li><a href="https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a></li></ul></div>
     </div>
     <div class="areas"><b>Woof Van pick-up areas</b><span>North Shore</span><span>Dairy Flat</span><span>Riverhead</span><span>Kumeu</span><span>Coatesville</span><span>Hobsonville</span><span>Westgate</span><span>Massey</span><span>Ponsonby</span><span>Grey Lynn</span></div>
     <p class="areasnote">Silverdale, Auckland CBD or any surrounding suburb? <a href="#contact">Contact us</a>, we might be able to help.</p>
