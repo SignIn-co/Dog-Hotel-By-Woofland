@@ -912,3 +912,4 @@ html[data-theme=light] .bday span{border-color:#767676}
 .gpanel ul.one{grid-template-columns:1fr}
 @media (max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}.bdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .bform[hidden]{display:none}body:has(#bookForm) .bookbar{display:none!important}
+#book{scroll-margin-top:6.5rem}
