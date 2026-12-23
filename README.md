@@ -19,3 +19,17 @@ Brand: black `#0a0a0a`, mango yellow `#ffb81c`, cream `#fbf1e2`; Bebas Neue for 
 - Their wording lives in `src/content/` (`pages.json`, `posts.json`, `seo.json`), read from the live site on 23 December 2026 with `import_live_pages.py`.
 - `routes.json` lists every page and where each old address leads. The preview Worker reads it, and the launch redirects come from it.
 - `sitemap.xml` is for the launch, not the preview.
+
+## The Wix website (wix/)
+
+`python3 src/build_wix.py` writes the same pages into `wix/`, a Wix Headless (Astro) project, with real addresses for Google, the
+booking page, the contact form and 301 redirects for old addresses. `wix/release.sh /path/to/build.zip` builds and packs it; the zip is
+uploaded to the Headless site in `wix/wix.config.json`.
+
+- Until the final switch, that site is a preview only: `d5c30296-7d31-4ed1-8863-bab7f76f06ef`. Pages, bookings and forms read the live
+  site's data (`9e15d9eb-937f-43cd-b27c-cfb1fb827700`) through its public client id. Previews are hidden from Google by `wix/src/middleware.ts`.
+- Free trial bookings (`assets/booking.js`) go into the Wix Bookings calendar and send Wix's `Schedule` event once. Google Ads counts
+  exactly that event as "Assessment booked (website)", so don't rename or remove it.
+- Contact messages go to the Wix form "Website contact form" (`61663ef0-6029-41b6-85e8-4b44650febc2`) and send a `Lead` event.
+- GA4, Tag Manager, Meta, TikTok and OpenAI tracking are set up in the Wix dashboard and load by themselves. Never add them to the pages too.
+- Blog posts written or edited in Wix show up by themselves (`wix/src/lib/blog.ts`).

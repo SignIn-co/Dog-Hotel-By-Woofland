@@ -1,0 +1,14 @@
+---
+// Prints a finished page from src/generated/html. The design itself is made by src/build.py in the folder above.
+interface Props { doc: string; cache?: number }
+const { doc, cache = 600 } = Astro.props;
+const between = (a: string, b: string) => doc.slice(doc.indexOf(a) + a.length, doc.lastIndexOf(b));
+const head = doc.slice(doc.indexOf('<head>') + 6, doc.indexOf('</head>'));
+const body = between('<body>', '</body>');
+if (cache) Astro.cache?.set({ maxAge: cache, swr: 86400 });
+---
+<!doctype html>
+<html lang="en-NZ">
+<head><Fragment set:html={head} /></head>
+<body><Fragment set:html={body} /></body>
+</html>

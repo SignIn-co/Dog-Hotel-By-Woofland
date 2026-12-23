@@ -882,3 +882,33 @@ html[data-theme=light] .qpills span{border-color:#767676}
 #rooms .pr small{font-size:.84rem;max-width:13rem}.qcard #qRegNote{margin:.9rem 0 1.1rem}
 @media (max-width:900px){#rooms .pr small{max-width:20rem}}
 .gtable thead small{display:block;font-weight:400;font-size:.78rem;margin-top:.2rem;max-width:15rem}
+
+/* ---- booking and contact forms (Wix website) ---- */
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3rem 1rem}
+.fld{display:grid;gap:.5rem;align-content:start;min-width:0;border:0;margin:0;padding:0}.fld.wide{grid-column:1/-1}
+.fld label:not(.qpills label),.fld legend{font-weight:600;font-size:1rem;margin:0;padding:0}.fld legend{margin-bottom:.5rem}.fld small{font-weight:400;font-size:.88rem;color:var(--muted)}
+.fld>input,.fld>textarea{width:100%;min-width:0;min-height:52px;padding:.75rem 1rem;border:1px solid rgba(251,241,226,.42);border-radius:14px;background:var(--coal);color:var(--cream);font:inherit;font-size:max(1rem,1em)}
+.fld>textarea{resize:vertical;min-height:7rem;line-height:1.5}.fld>input[type=date]{-webkit-appearance:none;appearance:none}
+html[data-theme=light] .fld>input,html[data-theme=light] .fld>textarea{border-color:#767676;background:#fff}
+.fld [aria-invalid=true],.fld[data-bad] .qpills span{border-color:#ff7a66;border-width:2px}
+.fld>input:focus-visible,.fld>textarea:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ferr{margin:0;font-weight:600;font-size:.94rem;color:#ff9a8a}.ferr:empty{display:none}html[data-theme=light] .ferr{color:#a3200d}
+.fld .qhelp{margin:0}.fstatus{margin:1.1rem 0 0;font-weight:600}.fstatus:empty{display:none}
+.fform .row{margin-top:1.6rem}.btn[disabled]{opacity:.65;cursor:progress}button.btn{border:0;cursor:pointer;font-family:inherit}
+.qpills.wrapped{flex-wrap:wrap}
+.bform .qleft{gap:clamp(2.4rem,4.4vw,3.4rem)}
+.bform .bstep>legend{font:400 clamp(1.8rem,2.8vw,2.4rem)/1.05 var(--display);margin-bottom:1.1rem}
+.bdays{display:grid;grid-template-columns:repeat(auto-fill,minmax(7.4rem,1fr));gap:.7rem}.bload{margin:0;color:var(--muted);grid-column:1/-1}
+.bday{position:relative;cursor:pointer}.bday input{position:absolute;opacity:0;width:1px;height:1px}
+.bday span{display:grid;gap:.1rem;padding:.85rem 1rem;border:1px solid rgba(251,241,226,.42);border-radius:18px;transition:background .25s,color .25s,border-color .25s}
+html[data-theme=light] .bday span{border-color:#767676}
+.bday b{font:400 1.7rem/1.05 var(--display)}.bday small{font-size:.86rem;color:var(--muted)}.bday:hover span{border-color:var(--mango)}
+.bday input:checked+span{background:var(--mango);border-color:var(--mango);color:#0a0a0a}.bday input:checked+span small{color:#0a0a0a}
+.bday input:focus-visible+span{outline:3px solid var(--amber);outline-offset:3px}
+.bmore{margin-top:1.2rem;background:none;border-width:0 0 1px;color:inherit;font:inherit;font-weight:600;cursor:pointer;padding-inline:0}.bmore[hidden]{display:none}
+.bdate{font-size:clamp(3.4rem,5.4vw,5rem)}.bcardbook .fstatus{color:#7a1200}.bcardbook .qnote a{text-decoration:underline;text-underline-offset:.2em}
+.bpolicy{border-block:1px solid var(--line)}.bpolicy summary{cursor:pointer;padding:1.05rem 0;font-weight:600}.bpolicy p{color:var(--muted);margin:0 0 1rem}
+.bdone h2{font-size:clamp(3rem,7vw,6rem);margin-bottom:1rem}.bdone h2:focus{outline:none}.bdone .lead{max-width:40rem}
+.gpanel ul.one{grid-template-columns:1fr}
+@media (max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}.bdays{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bform[hidden]{display:none}body:has(#bookForm) .bookbar{display:none!important}

@@ -30,8 +30,80 @@ WORDING = {
         ("Cage-free care, with a caregiver in the room overnight.", "Cage-free care, with someone in the building all night."),
     ],
 }
+FORM_ERR = '<p class="ferr" id="{0}-err"></p>'
+def field(name, label, attrs="", hint="", wide=False, area=False, required=True):
+    """One labelled box. The error text sits under it and is read out with it."""
+    fid = "f-" + name
+    opt = "" if required else ' <small>(optional)</small>'
+    desc = f'{fid}-err' + (f' {fid}-hint' if hint else "")
+    tag = f'<textarea id="{fid}" name="{name}" rows="4" aria-describedby="{desc}"{" required" if required else ""} {attrs}></textarea>' if area else f'<input id="{fid}" name="{name}" aria-describedby="{desc}"{" required" if required else ""} {attrs}>'
+    return f'<div class="fld{" wide" if wide else ""}"><label for="{fid}">{label}{opt}</label>{tag}' + (f'<p class="qhelp" id="{fid}-hint">{hint}</p>' if hint else "") + FORM_ERR.format(fid) + "</div>"
+
+def pills(name, legend, options, required=True, hint=""):
+    fid = "f-" + name
+    opt = "" if required else ' <small>(optional)</small>'
+    items = "".join(f'<label><input type="radio" name="{name}" value="{html.escape(v)}"{" required" if required else ""}><span>{t}</span></label>' for v, t in options)
+    return f'<fieldset class="fld wide" id="{fid}" aria-describedby="{fid}-err"><legend>{legend}{opt}</legend><div class="qpills wrapped">{items}</div>' + (f'<p class="qhelp">{hint}</p>' if hint else "") + FORM_ERR.format(fid) + "</fieldset>"
+
+CONTACT_FORM = f'''
+<section class="gsec" id="message"><div class="wrap"><div class="ghead"><div><h2 class="display" id="contact-title">Send us a <span class="it">message.</span></h2></div>
+  <div><form class="fform" id="contactForm" method="post" aria-labelledby="contact-title" novalidate><div class="fgrid">
+    {field("your_name", "Your name", 'type="text" autocomplete="name" maxlength="100"')}
+    {field("email", "Email", 'type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="250"')}
+    {field("phone", "Phone", 'type="tel" autocomplete="tel" maxlength="30"', required=False)}
+    {field("your_dog", "Your dog’s name, breed and age", 'type="text" maxlength="200"', required=False)}
+    {field("message", "How can we help?", 'maxlength="3000"', wide=True, area=True)}
+  </div><div class="row"><button class="btn" type="submit">Send message <i></i></button></div><p class="fstatus" role="status"></p>
+  <noscript><p>Please email <a href="mailto:info@woofland.co.nz">info@woofland.co.nz</a> or call <a href="tel:0800147369">0800 147 369</a>.</p></noscript></form></div></div></div></section>'''
+
+def booking_page(dhead, g):
+    yes_no = [("Yes", "Yes"), ("No", "No")]
+    policy = '''<p>This booking confirms your dog’s assessment time only. It does not guarantee acceptance into Woofland Daycare or Dog Hotel, or progression to the trial session.</p>
+<p>The assessment normally takes 15 to 30 minutes. Our team will meet your dog, observe their behaviour and temperament, and see how comfortable they are here.</p>
+<p>If your dog is suitable, they will normally continue straight into a trial session on the same day. The trial usually lasts around 2 hours, so we can introduce your dog gradually to the pack and see how they settle.</p>
+<p>During the first 30 minutes of the trial, we may contact you and ask you to return if your dog is extremely anxious, unsettled or not coping well. The assessment or trial may be stopped at any time if your dog shows aggressive or unsafe behaviour, extreme anxiety, or any behaviour that may put your dog, other dogs or our team at risk.</p>
+<p>This booking is for an assessment and trial only and is not a facility tour. Tours are available on weekends by arrangement.</p>
+<p>By booking, you confirm that the information about your dog is accurate and complete, and you understand that Woofland makes the final decision on whether your dog is suitable to continue to a trial and attend daycare or boarding.</p>'''
+    return dhead("Free trial", 'Book your <span class="it">free trial.</span>', g["TRIAL"]) + f'''
+<section class="gsec gtop" id="book"><div class="wrap">
+  <form class="qgrid bform" id="bookForm" method="post" aria-label="Book a free assessment and trial" novalidate>
+    <div class="qleft">
+      <fieldset class="bstep" id="f-day" aria-describedby="f-day-err"><legend>Choose a day</legend><div class="bdays" id="bDays"><p class="bload" role="status">Loading available times&hellip;</p></div><button class="tlink bmore" type="button" id="bMore" hidden>Show more dates</button>{FORM_ERR.format("f-day")}</fieldset>
+      <fieldset class="bstep" id="f-time" aria-describedby="f-time-err" hidden><legend>Choose a time</legend><div class="qpills wrapped" id="bTimes"></div>{FORM_ERR.format("f-time")}</fieldset>
+      <fieldset class="bstep"><legend>About you</legend><div class="fgrid">
+        {field("first_name", "First name", 'type="text" autocomplete="given-name" maxlength="100"')}
+        {field("last_name", "Last name", 'type="text" autocomplete="family-name" maxlength="100"')}
+        {field("email", "Email", 'type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="250"')}
+        {field("phone", "Phone", 'type="tel" autocomplete="tel" maxlength="30"')}
+      </div></fieldset>
+      <fieldset class="bstep"><legend>About your dog</legend><div class="fgrid">
+        {field("short_answe_your_dogs_name", "Your dog’s name", 'type="text" autocomplete="off" maxlength="100"')}
+        {field("your_dogs_breed", "Breed", 'type="text" autocomplete="off" maxlength="100"')}
+        {field("your_dogs_birthday", "Birthday", 'type="date" min="2000-01-01"', "An estimate is fine.")}
+        {field("your_dogs_weight", "Weight in kg", 'type="number" inputmode="decimal" min="0.5" max="120" step="0.1"')}
+        {pills("your_dogs_gender", "Gender", [("Male", "Male"), ("Male(Neutered)", "Male, neutered"), ("Female", "Female"), ("Femal(Spayed)", "Female, spayed")])}
+        {pills("is_your_dog_fully_vaccinated", "Is your dog fully vaccinated?", yes_no)}
+        {field("does_your_dog_have_any_allergies_or_health_conditions_1", "Any allergies or health conditions?", 'maxlength="1000"', wide=True, area=True, required=False)}
+        {pills("do_you_need_an_assessment_for_more_than_one_dog_if_yes_please_su", "Do you need an assessment for more than one dog?", yes_no, False, "If yes, book for your first dog here. We’ll contact you to arrange a time for the others.")}
+      </div></fieldset>
+      <details class="bpolicy"><summary>Assessment and trial policy</summary><div>{policy}</div></details>
+    </div>
+    <div class="qcard bcardbook" id="bCard"><p class="qk">Your free assessment</p>
+      <p class="qtotal bdate" id="bDate">Pick a day</p><p class="qroomname"><b id="bTime">and a time that suits you</b><span>137 Wairau Road, Wairau Valley, Auckland</span></p>
+      <ul><li><span>Assessment</span><b>15 to 30 minutes</b></li><li><span>Trial, if your dog is ready</span><b>around 2 hours</b></li><li><span>Price</span><b>Free</b></li></ul>
+      <div class="qrow"><button class="btn dark" type="submit">Confirm booking <i></i></button></div>
+      <p class="fstatus" id="bStatus" role="alert"></p>
+      <p class="qnote">Prefer to talk? Call <a href="tel:0800147369">0800 147 369</a>.</p>
+      <noscript><p class="qnote">Online booking needs JavaScript. Please call <a href="tel:0800147369">0800 147 369</a> to book.</p></noscript></div>
+  </form>
+  <div class="bdone" id="bDone" hidden><h2 class="display" tabindex="-1" id="bDoneTitle">You’re <span class="it">booked in.</span></h2><p class="lead" id="bDoneText"></p>
+    <div class="row"><a class="btn" href="{g["DIRECTIONS"]}">Get directions <i></i></a><a class="btn line" href="/typical-day-at-dog-daycare">See a typical day <i></i></a></div></div>
+</div></section>
+<section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Before you <span class="it">come.</span></h2></div>
+  <div class="gpanel"><ul class="one"><li>Dogs must be at least 12 weeks old.</li><li>Puppies must be at least two weeks past their final vaccination booster, or cleared by their vet.</li><li>Please make sure your dog’s vaccinations are up to date.</li><li>No kibble or full meal within 30 minutes before you arrive.</li><li>Give your dog the chance to pee and poo before you get here.</li><li>Please arrive on time. If you’re running late or need to change the time, call us as early as you can.</li></ul></div></div></div></section>'''
+
 def build(g):
-    OUT, LIVE, SITE, PRODUCTION = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"]
+    OUT, LIVE, SITE, PRODUCTION, WIX = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"], g["WIX"]
     BOOK, REGISTER, LOGIN = g["BOOK"], g["REGISTER"], g["LOGIN"]
     btn, faq, cta, phero, img_tag, page = g["btn"], g["faq"], g["cta"], g["phero"], g["img_tag"], g["page"]
     PAGES, SEO, BLOG = load("pages.json"), load("seo.json"), load("posts.json")
@@ -242,6 +314,7 @@ def build(g):
   {cell("Call", g["PHONE"], "Monday to Friday, 7 am to 7 pm.")}{cell("Email", g["EMAIL"], "Tell us your dog’s name, breed and age, and what you need. It helps us give you a proper answer.")}
   {cell("Visit", f'<a href="{g["DIRECTIONS"]}">137 Wairau Road, Wairau Valley</a>', "Auckland 0627. Facility tours run on weekends by arrangement, so please book before you come.")}{cell("Opening hours", "Daycare: 7 am to 7 pm", f'{g["HOURS"]}. {g["WEEKEND"]}.')}
 </div><div class="row">{btn("Book Free Trial")}<a class="btn line mag" href="{g["GMAPS"]}">See us on Google <i></i></a></div></div></section>'''
+    if WIX: contact += CONTACT_FORM
     out("contact-woofland", *SEO["/contact-woofland"], contact + cta())
     portal = "https://portal.junglechief.com/Account/Login?ReturnUrl=%2F"
     login = dhead("Client login", 'Woofland <span class="it">client portal.</span>', "Book daycare and hotel stays, and keep your dog’s details up to date.") + f'''
@@ -267,6 +340,12 @@ def build(g):
     thanks = dhead("Thank you", 'Thank you for <span class="it">reaching out!</span>', "We’ve received your request and one of our team members will get back to you shortly.") + f'<section class="gsec gtop"><div class="wrap"><div class="row"><a class="btn" href="/">Back to the home page <i></i></a><a class="btn line" href="https://www.instagram.com/wooflandnz/">See the pack on Instagram <i></i></a></div></div></section>'
     for n in ("thanks-gads", "thanks-for-submitting-assesment"):
         out(n, "Thank you | Woofland Dog Daycare & Hotel", "Thanks for your submission. We'll be in touch soon.", thanks)
+
+    if WIX:   # pages that only exist on the Wix website
+        out("booking-calendar/dog-assessment-trial-session", "Book a Free Dog Assessment & Trial | Woofland Auckland",
+            "Choose a time for your dog’s free assessment and trial at Woofland, 137 Wairau Road, Wairau Valley, Auckland. Book online in a few minutes.", booking_page(dhead, g))
+        page("404", "Page not found | Woofland Dog Daycare & Hotel", "This page has moved or no longer exists.", dhead("Page not found", 'This page has <span class="it">wandered off.</span>', "It may have moved or no longer exists. These are the pages people look for most.") +
+            '<section class="gsec gtop"><div class="wrap"><nav class="glinks" aria-label="Popular pages"><a href="/dog-daycare">Dog daycare</a><a href="/dog-boarding">Dog hotel</a><a href="/booking-pricing">Prices</a><a href="' + BOOK + '">Book a free trial</a><a href="/client-login">Client login</a><a href="/contact-woofland">Contact us</a></nav></div></section>' + cta())
 
     # ---------------- BLOG ----------------
     media = lambda i: i.split("/media/")[-1]
@@ -334,8 +413,18 @@ def build(g):
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Keep <span class="it">reading.</span></h2></div></div><div class="bgrid">{"".join(map(card, near))}</div></div></section>''' + cta()
         out("post/" + slug, title, desc, body)
         f = os.path.join(OUT, "post", slug + ".html"); d = open(f).read()
-        d = d.replace(f'content="{SITE}/img/share.jpg"', f'content="{html.escape(wix(p["cover"], 1200, 630))}"', 1).replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+        d = d.replace(f'content="{SITE}/img/share.jpg"', f'content="{html.escape(wix(p["cover"], 1200, 630))}"').replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
         open(f, "w").write(d)
+
+    if WIX:   # the Wix website shows posts straight from the Wix blog: these are the frames and the ready-made cards
+        frame = f'''<article class="post"><header class="dhead"><div class="wrap"><div class="crumb"><a href="/">Woofland</a> / <a href="/blog">Blog</a>%%CAT%%</div>
+  <h1 class="display">%%TITLE%%</h1><p class="dmeta"><time datetime="%%ISO%%">%%DATE%%</time> &middot; %%MIN%% min read</p></div></header>
+  <div class="wrap">%%COVER%%</div>
+  <div class="wrap pbody">%%BODY%%</div></article>
+<section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Keep <span class="it">reading.</span></h2></div></div><div class="bgrid">%%NEAR%%</div></div></section>''' + cta()
+        page("_post", "%%TITLE%%", "%%DESC%%", frame)
+        page("_category", "%%LABEL%% | Woofland Blog", "Woofland blog posts about %%LOWER%%, from our dog daycare and hotel in Auckland.", dhead("Blog", '<span class="it">%%LABEL%%</span>') + f'<section class="gsec gtop"><div class="wrap">{chips("")}<div class="bgrid"></div></div></section>' + cta())
+        json.dump({"posts": {s: {"last": posts[s]["last"], "first": posts[s]["first"], "card": card(s)} for s in order}, "categories": {cid: {"label": l, "slug": sl} for cid, (l, sl) in cats.items()}}, open(os.path.join(OUT, "blog.json"), "w"), ensure_ascii=False)
 
     # ---------------- OLD ADDRESSES ----------------
     HOME = {"/free-trial-doggy-daycare-session": BOOK, "/book-online": BOOK, "/assesment-free-trial-booking": BOOK, "/dog-boarding-registration": "/new-dog-registration", "/service-page/dog-assessment-trial-session": BOOK,

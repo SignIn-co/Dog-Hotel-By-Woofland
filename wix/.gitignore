@@ -1,0 +1,11 @@
+.wix/
+dist/
+.astro/
+node_modules/
+.env*
+# written by src/build_wix.py
+public/
+src/generated/
+src/pages/_generated.txt
+src/pages/*.astro
+src/pages/booking-calendar/

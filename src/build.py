@@ -1,12 +1,16 @@
 import re
 import os, html, json
-OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# Set PRODUCTION = True only for the build that replaces the live website: it lets Google in and adds canonical addresses.
-PRODUCTION = False
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Two builds from one source. Normal: the Cloudflare preview, written into this folder and hidden from Google.
+# WOOFLAND_TARGET=wix (run by src/build_wix.py): the pages for the Wix website, with canonical addresses, Wix booking and forms.
+WIX = os.environ.get("WOOFLAND_TARGET") == "wix"
+OUT = os.environ.get("WOOFLAND_OUT") or ROOT
+PRODUCTION = WIX
 LIVE = "https://www.woofland.co.nz"
 SITE = LIVE if PRODUCTION else "https://site.woofland.app"
 # Every booking button goes straight to the assessment calendar.
-BOOK = LIVE + "/booking-calendar/dog-assessment-trial-session"
+BOOK_PATH = "/booking-calendar/dog-assessment-trial-session"
+BOOK = BOOK_PATH if WIX else LIVE + BOOK_PATH
 REGISTER = "/new-dog-registration"
 LOGIN = "/client-login"
 GMAPS = "https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ"
@@ -73,7 +77,7 @@ SERVICES = {"/dog-daycare": "Dog Daycare", "/dog-boarding": "Dog Hotel and Board
 
 def head(title, desc, path, faqs=()):
     title, desc = html.escape(title, quote=True), html.escape(desc, quote=True)
-    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION else '<meta name="robots" content="noindex,nofollow">'
+    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION and path != "/404" else '<meta name="robots" content="noindex,nofollow">'
     return f'''<!doctype html>
 <html lang="en-NZ">
 <head>
@@ -92,6 +96,9 @@ def head(title, desc, path, faqs=()):
 <meta property="og:image" content="{SITE}/img/share.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{SITE}/img/share.jpg">
 <link rel="icon" type="image/webp" href="/img/logo.webp">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bebas-neue.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans.woff2" crossorigin>
@@ -209,9 +216,9 @@ def _dims(src):
     try:
         from PIL import Image
         if src.startswith("/img/"):
-            d = Image.open(os.path.join(OUT, src[1:])).size
+            d = Image.open(os.path.join(ROOT, src[1:])).size
         elif src.startswith("/media/") and src[7:] not in ("couch", "walk"):
-            d = Image.open(os.path.join(OUT, "media", src[7:])).size
+            d = Image.open(os.path.join(ROOT, "media", src[7:])).size
     except Exception:
         d = None
     _DIM[src] = d
@@ -229,7 +236,7 @@ def enhance(doc):
         d = _dims(src)
         if d and d[0] >= 800 and not src.split("/")[-1].startswith(("d", "logo")) and " width=" not in tag:
             new = new.replace("<img", f'<img width="{d[0]}" height="{d[1]}"', 1)
-        if src.startswith("/img/") and os.path.exists(os.path.join(OUT, src[1:-5] + "-m.webp")) and "srcset" not in tag:
+        if src.startswith("/img/") and os.path.exists(os.path.join(ROOT, src[1:-5] + "-m.webp")) and "srcset" not in tag:
             new = new.replace("<img", f'<img srcset="{src[:-5]}-m.webp 1080w, {src} {d[0]}w" sizes="(max-width:900px) 100vw, 60vw"', 1)
         before = m.start() < first_end
         is_photo = d and d[0] >= 800 and src.startswith(("/img/", "/media/")) and "d" not in src.rsplit("/", 1)[-1][:1]
@@ -278,6 +285,9 @@ def page(name, title, desc, body, faqs=()):
         doc = doc.replace('<link rel="stylesheet" href="/assets/site.css">', STORY_VISIT + '\n<link rel="stylesheet" href="/assets/site.css">', 1)
     if 'id="quoteForm"' in doc:
         doc = doc.replace('<script src="/assets/site.js"></script>', '<script src="/assets/site.js"></script>\n<script src="/assets/quote.js"></script>', 1)
+    for form, script in (("bookForm", "booking"), ("contactForm", "contact")):
+        if f'id="{form}"' in doc:
+            doc = doc.replace('<script src="/assets/site.js"></script>', f'<script src="/assets/site.js"></script>\n<script type="module" src="/assets/{script}.js"></script>', 1)
     os.makedirs(os.path.dirname(os.path.join(OUT, name)), exist_ok=True)
     with open(os.path.join(OUT, name + ".html"), "w") as f:
         f.write(enhance(doc))

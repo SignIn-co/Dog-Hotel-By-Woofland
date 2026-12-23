@@ -1,0 +1,13 @@
+---
+import { WIX_APPS } from '@wix/essentials';
+import Doc from '../../../layouts/Doc.astro';
+import { categoryPage } from '../../../lib/blog';
+export const wixMetadata = {
+  appDefId: WIX_APPS.blogs.id,
+  pageIdentifier: WIX_APPS.blogs.categoryPageMetadata.pageIdentifier,
+  identifiers: { slug: WIX_APPS.blogs.categoryPageMetadata.identifiers.slug },
+};
+const doc = await categoryPage(Astro.params.slug ?? '');
+if (!doc) return Astro.rewrite('/404');
+---
+<Doc doc={doc} />

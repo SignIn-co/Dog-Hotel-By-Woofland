@@ -1,0 +1,15 @@
+---
+import { WIX_APPS } from '@wix/essentials';
+import Doc from '../../layouts/Doc.astro';
+import { postPage } from '../../lib/blog';
+export const wixMetadata = {
+  appDefId: WIX_APPS.blogs.id,
+  pageIdentifier: WIX_APPS.blogs.postPageMetadata.pageIdentifier,
+  identifiers: { slug: WIX_APPS.blogs.postPageMetadata.identifiers.slug },
+};
+// ?source=wix lays a post out from its Wix content even when a stored page exists; only used on the preview address.
+const fresh = Astro.url.searchParams.get('source') === 'wix';
+const doc = await postPage(Astro.params.slug ?? '', fresh);
+if (!doc) return Astro.rewrite('/404');
+---
+<Doc doc={doc} cache={fresh ? 0 : 600} />
