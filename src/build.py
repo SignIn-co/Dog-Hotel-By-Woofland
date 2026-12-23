@@ -47,7 +47,8 @@ POD_NIGHT = "There is always someone in the building overnight, and a team membe
 # What "regular" means. Shown beside every mention, because callers ask whether one visit counts.
 REGULAR_SHORT = "daycare at least once a fortnight, for 3 months in a row"
 REGULAR_FULL = "A regular daycare dog has come to Woofland daycare at least once every fortnight, for at least three months in a row. One visit, or a visit now and then, doesn’t count."
-CHECKOUT = f"Check-out is by 10 am. Collection after 10 am costs ${HOTEL_LATE}. After 5 pm, an extra night applies instead."
+# 10 am is the end of free pick-up, not a deadline: owners can still collect later that day for a fee.
+PICKUP = f"Hotel pick-up is free until 10 am. Pick-up after 10 am and up to 5 pm costs ${HOTEL_LATE}. After 5 pm, an extra night’s charge applies."
 
 NAV = [("/dog-daycare", "Dog Daycare"), ("/dog-boarding", "Dog Hotel"), ("/booking-pricing", "Pricing"), ("/dog-farm-adventure-auckland", "Farm Adventure"), ("/about-woofland", "Our Story")]
 OSTEO_MAIL = "mailto:info@woofland.co.nz?subject=Osteopathy%20appointment"
@@ -162,7 +163,7 @@ FOOT = f'''<footer class="foot">
       </div>
       <div>
         <h3>Opening hours</h3>
-        <p>{HOURS}<br>{WEEKEND}<br>Hotel check-in by 12 noon, check-out by 10 am</p>
+        <p>{HOURS}<br>{WEEKEND}<br>Hotel check-in by 12 noon</p><p>{PICKUP}</p>
       </div>
     </section>
     <div class="top">
@@ -301,7 +302,7 @@ HOME_FAQ = [
  ("hotel", "What should I bring for my dog's stay?", "Please bring their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home."),
  ("farm", "Can my dog join the Farm Adventure from Wairau?", "Yes. Dogs attending daycare at Wairau travel to the farm in the Woof Van when Farm Adventure is booked in advance."),
  ("general", "What do I need before the free assessment?", BEFORE),
- ("hotel", "What time is hotel check-in and check-out?", CHECKIN + " " + CHECKOUT),
+ ("hotel", "What time is hotel check-in and pick-up?", CHECKIN + " " + PICKUP),
  ("health", "Which vaccinations does my dog need?", "Your dog must be up to date with core vaccinations, including kennel cough, to attend Woofland."),
  ("health", "Is Woofland fully supervised?", "Yes. Trained team members are always on hand to monitor play, keep everyone safe and offer comfort."),
 ]
@@ -546,7 +547,7 @@ HOTEL_FAQ = [("x","My dog has been to daycare once. Do I get the regular daycare
  ("x","What should I bring?","Their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home."),
  ("x","Do new dogs need an assessment?","Yes. " + TRIAL + " We confirm stays after a successful trial."),
  ("x","What time is check-in?",CHECKIN),
- ("x","What time is check-out?",CHECKOUT)]
+ ("x","What time is hotel pick-up?",PICKUP)]
 hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<span class="ln"><span>Someone is</span></span><span class="ln"><span>always <span class="it">home.</span></span></span>',
   "A home-like dog hotel where a caregiver sleeps beside the dogs in the lounge, and someone is in the building all night. Clean, secure, fully supervised, and designed for calm sleep and happy days.", "/img/lounge2.webp", "Dogs asleep in the home-like lounge at the Woofland Dog Hotel", "Hotel",
   '<a class="btn line mag" href="#quote">Get a quote <i></i></a>') + f'''
@@ -575,7 +576,7 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
   <div class="note"><b>Pack Lounge and Paw Pod discounts.</b> The second dog gets 10% off and each additional dog gets 5% off. For longer stays, the first dog gets 5% off from 16 nights or 10% off from 31 nights.</div>
   <div class="note"><b>Alpha Suite.</b> The nightly rate covers one or two dogs from the same family. A third dog costs an extra ${SUITE_THIRD} per night, or ${SUITE_THIRD_REGULAR} for a regular daycare dog ({REGULAR_SHORT}). The suite is excluded from multi-dog and long-stay discounts.</div>
   <div class="note" id="times"><b>Check-in.</b> {CHECKIN}</div>
-  <div class="note"><b>Check-out.</b> {CHECKOUT}</div>
+  <div class="note"><b>Hotel pick-up.</b> {PICKUP}</div>
   <div class="note"><b>Hotel transport.</b> North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville and Westgate: ${HOTEL_ONE_WAY} one way, ${HOTEL_RETURN} return. Huapai, Massey, Silverdale, Ponsonby, Grey Lynn and Auckland CBD: price on request, please <a href="#contact">contact us</a>. {TRANSPORT_FEE}</div>
 </div></section>
 <div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite.webp" alt=""></div>

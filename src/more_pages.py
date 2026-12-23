@@ -252,7 +252,7 @@ def build(g):
         li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
         body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite.webp", "Three dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
         body += f'''<section class="gsec"><div class="wrap"><div class="gblocks three"><div><h2>Key details</h2>{li(when)}</div><div><h2>What to expect</h2>{"".join(f"<p>{x}</p>" for x in expect)}</div><div><h2>Booking notes</h2>{li(notes_)}</div></div>
-  <div class="note"><b>Holiday transport.</b> {g["TRANSPORT_FEE"]} <a href="/dog-boarding#times">See check-in, check-out and transport details</a>.</div></div></section>'''
+  <div class="note"><b>Holiday transport.</b> {g["TRANSPORT_FEE"]} <a href="/dog-boarding#times">See check-in, pick-up and transport details</a>.</div></div></section>'''
         out(name, *SEO["/" + name], body + rooms.replace('id="rooms"', 'id="rooms" style="padding-top:0"') + cta("Going away? <span class=\"it\">Book early.</span>", "New to Woofland? Start with a free assessment and trial, so your dog knows us before the long weekend."))
     holiday("waitangi-dog-hotel-auckland", "Waitangi Weekend Dog Hotel", "If you’re away over the Waitangi Day long weekend and need care for your dog, Woofland offers dog hotel stays with a structured routine, supervised time and clean rest areas.",
         ["Dates covered: Waitangi Day long weekend", "Suitable for dogs comfortable around other dogs", "Supervised during the day", "Structured daily routine", "Clear drop-off and pick-up times"],
