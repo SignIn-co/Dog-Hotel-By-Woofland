@@ -1,8 +1,14 @@
 import re
-import os, html
+import os, html, json
 OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BOOK = "https://www.woofland.co.nz/booking-pricing"
-LOGIN = "https://www.woofland.co.nz/client-login"
+# Set PRODUCTION = True only for the build that replaces the live website: it lets Google in and adds canonical addresses.
+PRODUCTION = False
+LIVE = "https://www.woofland.co.nz"
+SITE = LIVE if PRODUCTION else "https://site.woofland.app"
+# Every booking button goes straight to the assessment calendar.
+BOOK = LIVE + "/booking-calendar/dog-assessment-trial-session"
+REGISTER = LIVE + "/new-dog-registration"
+LOGIN = LIVE + "/client-login"
 GMAPS = "https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ"
 STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg>'
 S5 = STAR * 5
@@ -25,15 +31,42 @@ PHONE = '<a href="tel:0800147369">0800 147 369</a>'
 EMAIL = '<a href="mailto:info@woofland.co.nz">info@woofland.co.nz</a>'
 DIRECTIONS = "https://www.google.com/maps/dir/?api=1&amp;destination=137+Wairau+Road%2C+Wairau+Valley%2C+Auckland+0627"
 TRIAL = "The free assessment takes 15 to 30 minutes. If your dog is comfortable and ready to join the group, they’ll stay for a free trial of around two hours that day."
+HOURS = "Monday to Friday, 7 am to 7 pm"
+WEEKEND = "Weekends 8 am to 5 pm and public holidays, by appointment only"
+CHECKIN = "Check-in is by 12 noon. To keep our dogs’ routines settled, we ask all boarders to arrive by then. If you may be delayed, please call us as early as possible and we’ll let you know what we can do."
+BEFORE = "Dogs need to be at least 12 weeks old, with vaccinations up to date, including kennel cough. Puppies need to be at least two weeks past their final booster, or cleared by their vet. Please avoid a full meal in the 30 minutes before you arrive. An assessment doesn’t guarantee a place, and it isn’t a facility tour: tours run on weekends by arrangement."
 TRANSPORT_FEE = f"A ${TRANSPORT_SURCHARGE} surcharge applies to weekend and public holiday transport."
 CHECKOUT = f"Check-out is by 10 am. Collection after 10 am costs ${HOTEL_LATE}. After 5 pm, an extra night applies instead."
 
-NAV = [("/dog-daycare", "Dog Daycare"), ("/dog-hotel", "Dog Hotel"), ("/farm-adventure", "Farm Adventure"), ("/about", "Our Story")]
+NAV = [("/dog-daycare", "Dog Daycare"), ("/dog-boarding", "Dog Hotel"), ("/dog-daycare#pricing", "Pricing"), ("/dog-farm-adventure-auckland", "Farm Adventure"), ("/about-woofland", "Our Story")]
+OSTEO_MAIL = "mailto:info@woofland.co.nz?subject=Osteopathy%20appointment"
 
 def btn(label, href=BOOK, cls=""):
     return f'<a class="btn mag {cls}" href="{href}">{label} <i></i></a>'
 
-def head(title, desc, path):
+def schema(path, title, desc, faqs):
+    graph = [{"@type": ["LocalBusiness", "PetService"], "@id": LIVE + "/#business", "name": "Woofland Dog Daycare & Hotel", "url": LIVE + "/",
+        "description": "Vet-founded, cage-free dog daycare and home-like dog hotel on Auckland's North Shore. Weekends and public holidays are by appointment.",
+        "telephone": "+64 800 147 369", "email": "info@woofland.co.nz", "priceRange": f"${PACK_20}-${SUITE}", "image": SITE + "/img/share.jpg", "logo": SITE + "/img/logo.webp",
+        "address": {"@type": "PostalAddress", "streetAddress": "137 Wairau Road", "addressLocality": "Wairau Valley", "addressRegion": "Auckland", "postalCode": "0627", "addressCountry": "NZ"},
+        "geo": {"@type": "GeoCoordinates", "latitude": -36.7747, "longitude": 174.7381},
+        "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00", "closes": "19:00"},
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "08:00", "closes": "17:00"}],
+        "areaServed": ["North Shore", "Dairy Flat", "Riverhead", "Kumeu", "Coatesville", "Hobsonville", "Westgate"],
+        "sameAs": ["https://www.facebook.com/profile.php?id=61555391795050", "https://www.instagram.com/wooflandnz/", "https://www.tiktok.com/@wooflandnz"]},
+        {"@type": "WebPage", "@id": LIVE + path + "#webpage", "url": LIVE + path, "name": title, "description": desc, "about": {"@id": LIVE + "/#business"}, "inLanguage": "en-NZ"}]
+    if path in SERVICES:
+        graph.append({"@type": "Service", "name": SERVICES[path], "provider": {"@id": LIVE + "/#business"}, "areaServed": "Auckland", "url": LIVE + path})
+    if faqs:
+        clean = lambda t: html.unescape(re.sub(r"<[^>]+>", "", t))
+        graph.append({"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": clean(q), "acceptedAnswer": {"@type": "Answer", "text": clean(a)}} for _, q, a in faqs]})
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
+SERVICES = {"/dog-daycare": "Dog Daycare", "/dog-boarding": "Dog Hotel and Boarding", "/dog-farm-adventure-auckland": "Farm Adventure Dog Daycare", "/dog-osteopathy-mobility-support": "Animal Osteopathy and Mobility Support"}
+
+def head(title, desc, path, faqs=()):
+    title, desc = html.escape(title, quote=True), html.escape(desc, quote=True)
+    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION else '<meta name="robots" content="noindex,nofollow">'
     return f'''<!doctype html>
 <html lang="en-NZ">
 <head>
@@ -41,21 +74,28 @@ def head(title, desc, path):
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="noindex,nofollow">
+{robots}
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0a0a0a">
 <script>try{{var t=localStorage.getItem("wf-theme");if(t==="light"){{document.documentElement.dataset.theme="light";document.querySelector('meta[name="color-scheme"]').content="light";document.querySelector('meta[name="theme-color"]').content="#fdf5e8"}}}}catch(e){{}}</script>
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:type" content="website">
+<meta property="og:url" content="{SITE}{path}">
+<meta property="og:image" content="{SITE}/img/share.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/webp" href="/img/logo.webp">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Space+Grotesk:wght@400;500;600&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bebas-neue.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans.woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
+{schema(path, html.unescape(title), html.unescape(desc), faqs)}
 </head>
 <body>
 '''
+
+def main_action(path):
+    return ("Ask about an appointment", OSTEO_MAIL) if path == "/dog-osteopathy-mobility-support" else ("Book Free Trial", BOOK)
 
 def chrome(path):
     links = "".join(f'<a href="{h}"{" class=\"cur-page\"" if h == path else ""}>{t}</a>' for h, t in NAV)
@@ -69,25 +109,27 @@ def chrome(path):
   <nav aria-label="Menu">
     <a href="/"><small>01</small>Home</a>
     <a href="/dog-daycare"><small>02</small>Dog Daycare</a>
-    <a href="/dog-hotel"><small>03</small>Dog Hotel</a>
-    <a href="/farm-adventure"><small>04</small>Farm Adventure</a>
-    <a href="/dog-osteopathy"><small>05</small>Osteopathy &amp; Mobility</a>
-    <a href="/about"><small>06</small>Our Story</a>
-    <a href="#contact"><small>07</small>Contact</a>
+    <a href="/dog-boarding"><small>03</small>Dog Hotel</a>
+    <a href="/dog-daycare#pricing"><small>04</small>Pricing</a>
+    <a href="/dog-farm-adventure-auckland"><small>05</small>Farm Adventure</a>
+    <a href="/dog-osteopathy-mobility-support"><small>06</small>Osteopathy &amp; Mobility</a>
+    <a href="/about-woofland"><small>07</small>Our Story</a>
+    <a href="#contact"><small>08</small>Contact</a>
   </nav>
   <div class="mfoot"><div class="row">{btn("Book Free Trial")}<a class="btn line" href="{LOGIN}">Client Login <i></i></a></div>
   <p>{PHONE} &middot; {EMAIL}<br><a href="{DIRECTIONS}">137 Wairau Road, Wairau Valley, Auckland</a></p></div>
 </div>
 <div class="runner" id="runner" aria-hidden="true"><div class="trk"><i id="rfill"></i></div>
   <div class="dg" id="rdog"><div class="rspr" id="rspr"></div><img data-p="sleep" id="rslp" src="/img/d6.webp" alt="" style="opacity:0"></div></div>
+<div class="bookbar" id="bookbar">{btn(*main_action(path))}<a class="btn line" href="tel:0800147369" aria-label="Call Woofland on 0800 147 369">Call <i></i></a></div>
 '''
 
-def cta(h='Start with a <span class="it">free assessment.</span>', p=TRIAL):
+def cta(h='Start with a <span class="it">free assessment.</span>', p=TRIAL, action=("Book Free Trial", BOOK)):
     return f'''<section class="cta" aria-label="Book">
   <div class="word display" id="ctaWord" aria-hidden="true">Woofland Woofland</div>
   <div class="wrap"><div class="grid">
     <div><h2 class="display">{h}</h2><p>{p}</p>
-      <div class="row">{btn("Book Free Trial", BOOK, "dark")}<a class="btn line mag" href="{LOGIN}">Client Login <i></i></a></div></div>
+      <div class="row">{btn(*action, "dark")}<a class="btn line mag" href="{LOGIN}">Client Login <i></i></a></div></div>
     <div class="jump"><img src="/img/d7.webp" alt="" loading="lazy"></div>
   </div></div>
 </section>'''
@@ -106,14 +148,14 @@ FOOT = f'''<footer class="foot">
       </div>
       <div>
         <h3>Opening hours</h3>
-        <p>Daycare Monday to Friday, 7 am to 7 pm<br>Hotel drop-off and pick-up by arrangement</p>
+        <p>{HOURS}<br>{WEEKEND}<br>Hotel check-in by 12 noon, check-out by 10 am</p>
       </div>
     </section>
     <div class="top">
       <div class="brandf"><img src="/img/logo.webp" alt="Woofland"><p>Where dogs are dogs.</p>
         <ul><li>Dog Daycare &amp; Hotel</li><li>North Shore, Auckland</li></ul></div>
-      <div><h5>Services</h5><ul><li><a href="/dog-daycare">Dog Daycare</a></li><li><a href="/dog-hotel">Dog Hotel</a></li><li><a href="/farm-adventure">Farm Adventure</a></li><li><a href="/dog-osteopathy">Osteopathy &amp; Mobility</a></li><li><a href="/dog-daycare#transport">Woof Van transport</a></li></ul></div>
-      <div><h5>Woofland</h5><ul><li><a href="/about">Our story</a></li><li><a href="/dog-daycare#pricing">Daycare pricing</a></li><li><a href="/dog-hotel#rooms">Hotel pricing</a></li><li><a href="{LOGIN}">Client login</a></li><li><a href="{GMAPS}">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a></li></ul></div>
+      <div><h3 class="fh">Services</h3><ul><li><a href="/dog-daycare">Dog Daycare</a></li><li><a href="/dog-boarding">Dog Hotel</a></li><li><a href="/dog-farm-adventure-auckland">Farm Adventure</a></li><li><a href="/dog-osteopathy-mobility-support">Osteopathy &amp; Mobility</a></li><li><a href="/dog-daycare#transport">Woof Van transport</a></li></ul></div>
+      <div><h3 class="fh">Woofland</h3><ul><li><a href="/about-woofland">Our story</a></li><li><a href="/dog-daycare#pricing">Daycare pricing</a></li><li><a href="/dog-boarding#rooms">Hotel pricing</a></li><li><a href="{LOGIN}">Client login</a></li><li><a href="{GMAPS}">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a></li></ul></div>
     </div>
     <div class="areas"><b>Woof Van pick-up areas</b><span>North Shore</span><span>Dairy Flat</span><span>Riverhead</span><span>Kumeu</span><span>Coatesville</span><span>Hobsonville</span><span>Westgate</span><span>Massey</span><span>Ponsonby</span><span>Grey Lynn</span></div>
     <p class="areasnote">Silverdale, Auckland CBD or any surrounding suburb? <a href="#contact">Contact us</a>, we might be able to help.</p>
@@ -135,13 +177,13 @@ def faq(items, cats=None):
   <div class="left"><div class="eyebrow">Good to know</div><h2 class="display h2" style="margin-top:1rem">Questions, <span class="it">answered.</span></h2>{chips}</div>
   <div>{qs}</div></div></section>'''
 
-def phero(crumb, eyebrow, h1, lead, img, alt, word, extra=""):
+def phero(crumb, eyebrow, h1, lead, img, alt, word, extra="", action=("Book Free Trial", BOOK)):
     return f'''<section class="phero" data-in>
   <div class="bgw display" aria-hidden="true">{word} {word}</div>
   <div class="wrap"><div class="grid">
-    <div><div class="crumb"><a href="/">Woofland</a> / {crumb}</div><div class="eyebrow" data-fade>{eyebrow}</div>
-      <h1 class="display">{h1}</h1><p class="lead" data-fade data-d="1">{lead}</p>
-      <div class="row" data-fade data-d="2">{btn("Book Free Trial")}{extra}</div></div>
+    <div><div class="crumb"><a href="/">Woofland</a> / {crumb}</div>
+      <h1 class="display"><span class="eyebrow">{eyebrow}</span> {h1}</h1><p class="lead" data-fade data-d="1">{lead}</p>
+      <div class="row" data-fade data-d="2">{btn(*action)}{extra}</div></div>
     <figure class="frame clip" data-parbox style="margin:0">{img_tag(img, alt, eager=True)}</figure>
   </div></div></section>'''
 
@@ -152,7 +194,10 @@ def img_tag(key, alt, eager=False):
 _DIM = {}
 def _dims(src):
     if src in _DIM: return _DIM[src]
-    d = None
+    d = {"farm": (856, 1285), "founders": (1800, 1200), "ryan": (853, 973)}.get(src[7:]) if src.startswith("/media/") else None
+    if d:
+        _DIM[src] = d
+        return d
     try:
         from PIL import Image
         if src.startswith("/img/"):
@@ -194,6 +239,8 @@ def enhance(doc):
 STORY_VISIT = """<script>
 /* Decide before layout so a return visit never flashes the story loader. */
 function wooflandReturningVisit() {
+  // People who ask their device for less movement get the photo; the story is still one tap away.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
   try {
     const key = 'wf-story-first-visit';
     const now = Date.now();
@@ -206,25 +253,34 @@ function wooflandReturningVisit() {
   }
   return false;
 }
-if (wooflandReturningVisit()) document.documentElement.classList.add('quick-landing');
+(function () {
+  const quick = wooflandReturningVisit(), small = matchMedia('(max-width:900px)').matches;
+  if (quick) document.documentElement.classList.add('quick-landing');
+  const first = document.createElement('link');
+  first.rel = 'preload'; first.as = 'image'; first.fetchPriority = 'high';
+  first.href = quick ? (small ? '/img/land-m.webp' : '/img/hero2.webp') : (small ? '/img/humspr-m.webp' : '/img/humspr.webp');
+  document.head.append(first);
+})();
 </script>"""
 
-def page(name, title, desc, body):
+def page(name, title, desc, body, faqs=()):
     path = "/" if name == "index" else "/" + name
-    doc = head(title, desc, path) + chrome(path) + "<main>" + body + "</main>" + FOOT
+    doc = head(title, desc, path, faqs) + chrome(path) + "<main>" + body + "</main>" + FOOT
     if name == "index":
-        doc = doc.replace('<link rel="stylesheet" href="/assets/site.css">', STORY_VISIT + '\n<link rel="preload" as="image" href="/img/hero2.webp" fetchpriority="high">\n<link rel="stylesheet" href="/assets/site.css">', 1)
+        doc = doc.replace('<link rel="stylesheet" href="/assets/site.css">', STORY_VISIT + '\n<link rel="stylesheet" href="/assets/site.css">', 1)
     with open(os.path.join(OUT, name + ".html"), "w") as f:
         f.write(enhance(doc))
 
 # ---------------- HOME ----------------
 HOME_FAQ = [
  ("general", "Are all dog breeds welcome at Woofland?", "Absolutely. We welcome all breeds, as long as they are friendly, social and up to date with their vaccinations. Each dog is assessed before joining group play."),
- ("general", "What are your opening hours?", "Our standard hours are 7:00 am to 7:00 pm, Monday to Friday. Hotel drop-offs and pick-ups are available by arrangement."),
+ ("general", "What are your opening hours?", "Our standard hours are 7 am to 7 pm, Monday to Friday. Weekends (8 am to 5 pm) and public holidays are by appointment only, so please book before you come."),
  ("general", "How do you handle dogs with different personalities?", "We group dogs by energy level and temperament, so everyone enjoys a safe and positive experience."),
  ("hotel", "Do you provide overnight care?", "Yes. We offer both home-like stays and private pods. In our home-like lounge, a caregiver stays and sleeps with the dogs overnight."),
  ("hotel", "What should I bring for my dog's stay?", "Please bring their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home."),
  ("farm", "Can my dog join the Farm Adventure from Wairau?", "Yes. Dogs attending daycare at Wairau travel to the farm in the Woof Van when Farm Adventure is booked in advance."),
+ ("general", "What do I need before the free assessment?", BEFORE),
+ ("hotel", "What time is hotel check-in and check-out?", CHECKIN + " " + CHECKOUT),
  ("health", "Which vaccinations does my dog need?", "Your dog must be up to date with core vaccinations, including kennel cough, to attend Woofland."),
  ("health", "Is Woofland fully supervised?", "Yes. Trained team members are always on hand to monitor play, keep everyone safe and offer comfort."),
 ]
@@ -244,10 +300,10 @@ def g_card(a, b, hl):
     return f'<article class="rv{" hl" if hl else ""}"><div class="st">{S5}</div><q>{a}{"" if hl else " " + b}</q><div class="by"><i>G</i><span>Google review</span></div></article>'
 def c_card(n, o, t):
     return f'<article class="rv"><div class="st">{S5}</div><q>{t}</q><div class="by"><i>{n[0]}</i><span><b style="color:var(--cream)">{n}</b> &middot; {o}</span></div></article>'
-cols = [
-  g_card(*G_REVIEWS[0], True) + c_card(*C_REVIEWS[0]) + g_card(*G_REVIEWS[3], False),
-  g_card(*G_REVIEWS[1], False) + g_card(*G_REVIEWS[4], True) + c_card(*C_REVIEWS[1]) + g_card(*G_REVIEWS[0], False),
-  c_card(*C_REVIEWS[2]) + g_card(*G_REVIEWS[2], True) + g_card(*G_REVIEWS[4], False) + g_card(*G_REVIEWS[1], True),
+cols = [  # each review appears once
+  g_card(*G_REVIEWS[0], False) + c_card(*C_REVIEWS[0]) + g_card(*G_REVIEWS[3], False),
+  g_card(*G_REVIEWS[4], True) + c_card(*C_REVIEWS[1]) + g_card(*G_REVIEWS[1], False),
+  c_card(*C_REVIEWS[2]) + g_card(*G_REVIEWS[2], False),
 ]
 WALL = "".join(f'<div class="col">{c}</div>' for c in cols)
 STRIP = "".join(f'<figure><img src="{M(k)}" alt="A Woofland dog at daycare" loading="lazy"></figure>' for k in ["ig5", "ig2", "ig11", "ig0", "ig12", "ig6", "ig3", "ig10", "ig8"])
@@ -255,7 +311,7 @@ STRIP = "".join(f'<figure><img src="{M(k)}" alt="A Woofland dog at daycare" load
 HOME_CTA = cta('Ready to treat your dog to a place <span class="it">they\'ll love?</span>', "Book now and let the fun begin at Woofland, where dogs are dogs.")
 home = f'''
 <div class="loader" id="loader"><div class="in2"><img src="/img/logo.webp" alt=""><b id="lcount">0</b><div class="lbar"><i id="lbar"></i></div></div></div>
-<section class="hero" id="hero" aria-label="Woofland" data-src="/img/hero2.webp,/img/hero2.webp,/img/hero3.webp" data-fy="0.5,0.5,0.5">
+<section class="hero" id="hero" aria-label="Woofland" data-src="/img/hero2.webp,/img/hero2.webp,/img/hero3.webp" data-src-m="/img/hero2-p.webp,/img/hero2-p.webp,/img/hero3-p.webp" data-land-m="/img/land-m.webp" data-fy="0.5,0.5,0.5">
   <div class="hstage">
     <div class="hframe" id="hframe"><div class="hfall" id="hfall"></div><canvas id="gl" aria-hidden="true"></canvas><div class="hshade"></div></div>
     <div class="hill" id="hill" aria-hidden="true"><div class="hsun"></div><div class="hring"></div></div>
@@ -264,7 +320,7 @@ home = f'''
         <div class="hsc" id="hE"><span class="hp hm"><i class="hms" style="background-position-y:0%"></i></span><p>They followed us.</p></div>
         <div class="hsc" id="hM"><span class="hp hm"><i class="hms" style="background-position-y:50%"></i></span><p>They walked with us.</p></div>
         <div class="hsc" id="hT"><span class="hp hm"><i class="hms" style="background-position-y:100%"></i></span><p>They played with us.</p></div>
-        <div class="hsc" id="hC"><span class="hcouch"><img data-src="/media/couch" alt=""></span><p>Now they are family.</p></div>
+        <div class="hsc" id="hC"><span class="hcouch"><img data-src="/img/couch.webp" width="1204" height="900" alt=""></span><p>Now they are family.</p></div>
         <svg class="hbone" id="hbone" viewBox="0 0 40 16" aria-hidden="true"><path d="M8 5h24a4 4 0 1 1 3 3 4 4 0 1 1-3 3H8a4 4 0 1 1-3-3 4 4 0 1 1 3-3z" fill="#fbeedd"/></svg>
         <i class="hball" id="hball"></i>
         <svg class="hleash" aria-hidden="true"><g id="hleashg"><path id="hleashp" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><circle id="hclip" r="5" fill="#fbeedd"/></g></svg>
@@ -273,11 +329,10 @@ home = f'''
     </div>
     <button class="skip" id="skip" type="button" aria-label="Skip ahead, past the intro story"><span class="sk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2 7.5 7.5 2-7.5 2-2 7.5-2-7.5-7.5-2 7.5-2z" fill="none" stroke="#0a0a0a" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="12" r="1.6" fill="#0a0a0a"/></svg></span><span class="sk-tx skip-label"><small>In a hurry?</small>Skip Ahead</span><span class="sk-tx replay-label">Experience the Story</span><span class="sk-ar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17L17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
     <div class="hslide" data-s="0"><div class="wrap">
-      <div class="eyebrow" data-fade>Premium Dog Daycare and Hotel &middot; North Shore, Auckland</div>
-      <h1 class="display"><span class="ln"><span>Where dogs</span></span><span class="ln"><span>are <span class="it">dogs.</span></span></span></h1>
+      <h1 class="display"><span class="eyebrow" data-fade>Dog Daycare &amp; Dog Hotel &middot; North Shore, Auckland</span> <span class="ln"><span>Where dogs</span></span><span class="ln"><span>are <span class="it">dogs.</span></span></span></h1>
       <p class="lead" data-fade data-d="1">Real play by day, a real person beside them at night.</p>
-      <p class="proof" data-fade data-d="1"><span>From <b>${PACK_20}</b> a day with a pack</span><i></i><span><span class="pst" aria-hidden="true">&#9733;</span> <b data-gr="rating">5.0</b> on Google <a href="{GMAPS}">(<span data-gr="count">125</span> reviews)</a></span><i></i><span>Free assessment</span></p>
-      <div class="row" data-fade data-d="2">{btn("Book Free Trial")}<a class="btn line mag" href="#services">Explore Woofland <i></i></a></div>
+      <p class="proof" data-fade data-d="1"><span>From <b>${PACK_20}</b> a day with a pack</span><i></i><span>Free assessment and trial</span></p>
+      <div class="row" data-fade data-d="2">{btn("Book Free Trial")}<a class="gbadge" href="{GMAPS}" aria-label="Rated 5.0 on Google from 125 reviews. Read them on Google"><span class="pst" aria-hidden="true">&#9733;</span><b data-gr="rating">5.0</b><span>on Google<small><span data-gr="count">125</span> reviews</small></span></a></div>
     </div></div>
     <div class="hslide" data-s="1"><div class="wrap">
       <div class="eyebrow" data-fade>Dog Daycare</div>
@@ -289,7 +344,7 @@ home = f'''
       <h2 class="display"><span class="ln"><span>Rest</span></span><span class="ln"><span><span class="it">harder.</span></span></span></h2>
       <p class="lead" data-fade data-d="1">Dogs come home happily exhausted. Rest is built into every day, with a caring team always close by.</p>
     </div></div>
-    <div class="hmeta" aria-hidden="true"><b id="hnum">01</b><div class="dots"><i class="on"></i><i></i><i></i></div><span class="hint">Scroll</span></div>
+    <div class="hmeta" aria-hidden="true"><span class="hint">Scroll<i></i></span></div>
   </div>
 </section>
 
@@ -301,12 +356,12 @@ home = f'''
     <div class="side"><div class="eyebrow">Our philosophy</div><img id="maniDog" src="/img/d1.webp" alt=""></div>
     <p class="big2" id="storyq">Care for dogs who need more than a backyard. A purpose-built facility with clean, secure and fully supervised spaces designed for comfort, play and socialisation, where every dog feels relaxed, safe and happy.</p>
   </div>
-  <div class="foot2"><span></span><div><p>At Woofland Wairau we bring the same trusted care and philosophy of "where dogs are dogs" to a modern urban setting, with dedicated indoor and outdoor areas, small playgroups and a caring team.</p><a class="tlink" href="/about">Our story</a></div></div>
+  <div class="foot2"><span></span><div><p>At Woofland Wairau we bring the same trusted care and philosophy of "where dogs are dogs" to a modern urban setting, with dedicated indoor and outdoor areas, small playgroups and a caring team.</p><a class="tlink" href="/about-woofland">Our story</a></div></div>
 </div></section>
 
 <section class="reel" id="reel" aria-label="Services"><span id="services" style="position:absolute;top:0"></span>
   <div class="rstage">
-    <div class="rhead"><div class="wrap"><h2 class="display">Purpose-built care.</h2><span class="cnt"><span id="rcnt">01</span> / 03</span></div><span class="swipehint">Scroll or swipe <i>&rarr;</i></span></div>
+    <div class="rhead"><div class="wrap"><h2 class="display">Purpose-built care.</h2><div class="rtabs" aria-label="Jump to a service"><button type="button" class="on" aria-current="true">Daycare</button><button type="button">Hotel</button><button type="button">Extras</button></div></div><span class="swipehint">Scroll or swipe <i>&rarr;</i></span></div>
     <div class="rtrack" id="rtrack">
       <article class="panel">
         <button class="ph flip" type="button" aria-pressed="false" aria-label="Dog Daycare. Flip the card to see the real daycare floor"><span class="fin">
@@ -320,18 +375,18 @@ home = f'''
       <article class="panel">
         <button class="ph flip" type="button" aria-pressed="false" aria-label="Dog Hotel. Flip the card to see the home-like lounge"><span class="fin">
           <span class="ff front night2"><span class="fsun"></span><img class="fart wide" src="/img/d6.webp" alt=""><span class="fhint"><i></i>Tap to see the real thing</span></span>
-          <span class="ff back"><img class="pic" src="/img/lounge.webp" alt="The home-like lounge at the Woofland Dog Hotel"><span class="fhint"><i></i>Tap to flip back</span></span></span></button>
+          <span class="ff back"><img class="pic" src="/img/lounge2.webp" alt="The home-like lounge at the Woofland Dog Hotel"><span class="fhint"><i></i>Tap to flip back</span></span></span></button>
         <div class="txt"><h3 class="display">Dog <span class="it">Hotel</span></h3><p class="sub">Someone sleeps beside them, every night.</p>
           <p>Home-like overnight stays with plenty of human interaction. In our home-like lounge a caregiver stays and sleeps with the dogs, with private pods for dogs who enjoy their own space.</p>
           <div class="tags"><span>From ${POD}/night · ${POD_REGULAR} for regulars</span><span>Staff on site day and night</span><span>Cage-free</span></div>
-          <div>{btn("Explore the Hotel", "/dog-hotel")}</div></div>
+          <div>{btn("Explore the Hotel", "/dog-boarding")}</div></div>
       </article>
       <article class="panel alsop">
         <div class="eyebrow">Also at Woofland</div>
         <h3 class="display">A little <span class="it">extra.</span></h3>
         <div class="g">
-          <a class="mini" href="/farm-adventure"><img src="/img/d3.webp" alt="" loading="lazy"><div><h4>Farm Adventure</h4><p>Add a farm visit to daycare for ${FARM_PRICE} per eligible dog.</p></div></a>
-          <a class="mini" href="/dog-osteopathy"><img src="/img/d4.webp" alt="" loading="lazy"><div><h4>Osteopathy &amp; Mobility</h4><p>Gentle support for movement and comfort with a visiting practitioner.</p></div></a>
+          <a class="mini" href="/dog-farm-adventure-auckland"><img src="/img/d3.webp" alt="" loading="lazy"><div><h4>Farm Adventure</h4><p>Add a farm visit to daycare for ${FARM_PRICE} per eligible dog.</p></div></a>
+          <a class="mini" href="/dog-osteopathy-mobility-support"><img src="/img/d4.webp" alt="" loading="lazy"><div><h4>Osteopathy &amp; Mobility</h4><p>Gentle support for movement and comfort with a visiting practitioner.</p></div></a>
           <a class="mini" href="/dog-daycare#transport"><img src="/img/d8.webp" alt="" loading="lazy"><div><h4>Woof Van</h4><p>Pick-up and drop-off across the North Shore and beyond.</p></div></a>
         </div>
       </article>
@@ -351,11 +406,11 @@ home = f'''
 <section class="sec" id="hotel" aria-label="Dog Hotel rooms"><div class="wrap">
   <div class="svc-head" data-in><div><div class="eyebrow">Dog Hotel by Woofland</div><h2 class="display h2" style="margin-top:1rem"><span class="ln"><span>Three ways</span></span><span class="ln"><span>to <span class="it">stay.</span></span></span></h2></div>
     <p data-fade>The lower price is for dogs who attend daycare at least once a fortnight for three consecutive months.</p></div>
-  <a class="room" data-room="0" href="/dog-hotel"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span></h3><p><b class="rn">Pack Lounge</b> &middot; a caregiver sleeps in the room</p><span class="pr">${LOUNGE_REGULAR}&ndash;${LOUNGE}<small>per night</small></span><span class="inl"><img src="/img/lounge.webp" alt="Home-like lounge" loading="lazy"></span></a>
-  <a class="room" data-room="1" href="/dog-hotel"><span class="n">02</span><h3 class="display">Private Pod</h3><p><b class="rn">Paw Pod</b> &middot; for dogs who rest best alone, with someone checking on them through the night</p><span class="pr">${POD_REGULAR}&ndash;${POD}<small>per night</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></a>
-  <a class="room" data-room="2" href="/dog-hotel"><span class="n">03</span><h3 class="display">Family Suite</h3><p><b class="rn">Alpha Suite</b> &middot; dogs from one family, or dogs who need more space</p><span class="pr">${SUITE_REGULAR}&ndash;${SUITE}<small>per night</small></span><span class="inl"><img src="/img/suite.webp" alt="Family suite" loading="lazy"></span></a>
+  <a class="room" data-room="0" href="/dog-boarding"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span></h3><p><b class="rn">Pack Lounge</b> &middot; a caregiver sleeps in the room</p><span class="pr">${LOUNGE_REGULAR}&ndash;${LOUNGE}<small>per night</small></span><span class="inl"><img src="/img/lounge2.webp" alt="Home-like lounge" loading="lazy"></span></a>
+  <a class="room" data-room="1" href="/dog-boarding"><span class="n">02</span><h3 class="display">Private Pod</h3><p><b class="rn">Paw Pod</b> &middot; for dogs who rest best alone, with someone checking on them through the night</p><span class="pr">${POD_REGULAR}&ndash;${POD}<small>per night</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></a>
+  <a class="room" data-room="2" href="/dog-boarding"><span class="n">03</span><h3 class="display">Family Suite</h3><p><b class="rn">Alpha Suite</b> &middot; dogs from one family, or dogs who need more space</p><span class="pr">${SUITE_REGULAR}&ndash;${SUITE}<small>per night</small></span><span class="inl"><img src="/img/suite.webp" alt="Family suite" loading="lazy"></span></a>
 </div></section>
-<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite.webp" alt=""></div>
+<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite.webp" alt=""></div>
 
 <section class="sec" aria-label="Why Woofland" style="padding-top:0"><div class="wrap">
   <div class="svc-head"><div><div class="eyebrow">Why owners trust us</div><h2 class="display h2" style="margin-top:1rem">Trusted by the <span class="it">North Shore.</span></h2></div>
@@ -373,7 +428,7 @@ home = f'''
 
 <section class="sec rev" id="reviews" aria-label="Reviews"><div class="ghost5" aria-hidden="true">5.0</div><div class="wrap">
   <div class="head"><div><div class="eyebrow">In their words</div><h2 class="display h2" style="margin-top:1rem">Loved by dogs. <span class="it">Reviewed by humans.</span></h2></div>
-    <div class="revact"><a class="btn line mag" href="{GMAPS}">All <span data-gr="count">125</span> Google reviews <i></i></a><button class="wpause" id="wpause" type="button" aria-pressed="false"><i></i><span>Pause reviews</span></button></div></div>
+    <div class="revact"><a class="btn line mag" href="{GMAPS}"><span>All <span data-gr="count">125</span> Google reviews</span> <i></i></a><button class="wpause" id="wpause" type="button" aria-pressed="false"><i></i><span>Pause reviews</span></button></div></div>
   <div class="wall">{WALL}</div>
 </div></section>
 
@@ -381,19 +436,25 @@ home = f'''
   <h2 class="display h2">Three steps to join <span class="it">the pack.</span></h2>
   <p class="lead" style="margin-top:1.2rem">Every dog starts the same way, so every dog here is safe and settled.</p>
   <ol class="steps3">
-    <li class="st3"><img src="/img/d0.webp" alt="" loading="lazy"><b>1</b><h3>Come for a free assessment</h3><p>{TRIAL}</p>{btn("Book free assessment")}</li>
-    <li class="st3"><img src="/img/d1.webp" alt="" loading="lazy"><b>2</b><h3>Register your dog</h3><p>Once your dog has passed the trial, fill in one short form with your dog's details. It takes a few minutes.</p><a class="btn line mag" href="{LOGIN}">Register your dog <i></i></a></li>
+    <li class="st3"><img src="/img/d0.webp" alt="" loading="lazy"><b>1</b><h3>Come for a free assessment</h3><p>{TRIAL}</p>{btn("Book Free Trial")}</li>
+    <li class="st3"><img src="/img/d1.webp" alt="" loading="lazy"><b>2</b><h3>Register your dog</h3><p>Once your dog has passed the trial, fill in one short form with your dog's details. It takes a few minutes.</p><a class="btn line mag" href="{REGISTER}">Register your dog <i></i></a></li>
     <li class="st3"><img src="/img/d3.webp" alt="" loading="lazy"><b>3</b><h3>Book daycare or a hotel stay</h3><p>Once registered, book the days and nights you need online, any time.</p><a class="btn line mag" href="{LOGIN}">Book a day or a stay <i></i></a></li>
   </ol>
+  <div class="note"><b>Before your assessment.</b> {BEFORE}</div>
 </div></section>
 {faq(HOME_FAQ, [("all","All"),("general","General"),("hotel","Hotel"),("farm","Farm"),("health","Health")])}
 {HOME_CTA}
 '''
-page("index", "Woofland | Dog Daycare & Dog Hotel, North Shore Auckland", "Premium cage-free dog daycare and hotel on Auckland's North Shore. Supervised play by day, and a caregiver who sleeps beside the dogs at night.", home)
+page("index", "Dog Daycare & Dog Hotel Auckland | Woofland", "Cage-free dog daycare, dog boarding and a boutique dog hotel on Auckland's North Shore. Fully supervised, vet-founded. Book a free assessment and trial.", home, HOME_FAQ)
 
 # ---------------- DAYCARE ----------------
+DAY_FAQ = [("x","Are all breeds welcome?","Yes, as long as they are friendly, social and up to date with their vaccinations. Each dog is assessed before joining group play."),
+ ("x","What are your hours?","7 am to 7 pm, Monday to Friday. Weekends (8 am to 5 pm) and public holidays are by appointment only, so please book before you come."),
+ ("x","What do I need before the free assessment?",BEFORE),
+ ("x","How do you group the dogs?","By energy level and temperament, so every dog has a safe and positive day."),
+ ("x","Which vaccinations are required?","Core vaccinations, including kennel cough, must be up to date.")]
 daycare = phero("Dog Daycare", "Dog Daycare &middot; North Shore, Auckland", '<span class="ln"><span>Days designed</span></span><span class="ln"><span>around <span class="it">your dog.</span></span></span>',
-  "Calm, supervised, cage-free daycare designed for comfort and wellbeing. Every day balances play, enrichment and proper rest.", "/img/hero1.webp", "Dogs in the Woofland daycare space", "Daycare",
+  "Calm, supervised, cage-free daycare designed for comfort and wellbeing. Every day balances play, enrichment and proper rest.", "/img/play3.webp", "A Woofland team member with happy dogs on the daycare floor", "Daycare",
   '<a class="btn line mag" href="#pricing">See pricing <i></i></a>') + f'''
 <section class="sec" style="padding-top:clamp(2rem,5vw,4rem)"><div class="wrap">
   <div class="eyebrow">What sets us apart</div><h2 class="display h2" style="margin-top:1rem">Guided by behaviour, <span class="it">not a timetable.</span></h2>
@@ -405,6 +466,7 @@ daycare = phero("Dog Daycare", "Dog Daycare &middot; North Shore, Auckland", '<s
 </div></section>
 <section class="sec" id="pricing" style="padding-top:0"><div class="wrap">
   <div class="eyebrow">Daycare options</div><h2 class="display h2" style="margin-top:1rem">Simple, <span class="it">flexible</span> pricing.</h2>
+  <p class="lead" style="margin:1rem 0 0">Looking for overnight stays? <a class="tlink" href="/dog-boarding#rooms">See hotel prices</a></p>
   <div class="prices">
     <div class="price"><div class="k">One-off</div><h3>Single day</h3><div class="amt">${CASUAL_DAY}<small>per day</small></div><p>A full day of supervised play, socialising and rest.</p></div>
     <div class="price"><div class="k">5 sessions</div><h3>5-session pack</h3><div class="amt">${PACK_5}<small>per day</small></div><p>${5 * PACK_5} in total. Valid for 90 days. ${5 * VAN_5} including transport (${VAN_5} per day).</p></div>
@@ -412,25 +474,28 @@ daycare = phero("Dog Daycare", "Dog Daycare &middot; North Shore, Auckland", '<s
     <div class="price"><div class="k">Regulars</div><h3>20-session pack</h3><div class="amt">${PACK_20}<small>per day</small></div><p>${20 * PACK_20} in total, or ${20 * VAN_20:,} including pick-up and drop-off (${VAN_20} per day). Our lowest pack rate.</p></div>
   </div>
   <div class="note" id="transport"><b>Woof Van pick-up and drop-off.</b> North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville and Westgate: ${DAYCARE_ONE_WAY} each way, or included in a session pack with transport. Huapai, Massey, Ponsonby and Grey Lynn: please contact us for fees. Silverdale, Auckland CBD or any surrounding suburb: <a href="#contact">contact us</a> for a quote. {TRANSPORT_FEE}</div>
-  <div class="note"><b>Farm Adventure.</b> Add a Thursday farm visit for ${FARM_PRICE} per eligible dog, on top of daycare. <a href="/farm-adventure">See how it works</a>.</div>
+  <div class="note"><b>Farm Adventure.</b> Add a Thursday farm visit for ${FARM_PRICE} per eligible dog, on top of daycare. <a href="/dog-farm-adventure-auckland">See how it works</a>.</div>
   <div class="note"><b>Late pick-up.</b> Between 7:00 pm and 7:30 pm: ${DAYCARE_LATE}. After 7:30 pm: charged as an additional night of boarding.</div>
+  <div class="note"><b>Before your assessment.</b> {BEFORE}</div>
 </div></section>
 <section class="sec" style="padding-top:0"><div class="wrap split">
   <figure class="frame clip" data-parbox style="margin:0">{img_tag("/img/space.webp", "A Woofland team member with dogs")}</figure>
   <div><div class="eyebrow">A day at Woofland</div><h2 class="display h2">Play hard. <span class="it">Rest harder.</span></h2>
     <p>Our daycare is designed for movement, balance and positive social play. Dogs enjoy structured activities, rest time and supervised interaction in a safe, calm environment.</p>
     <p>They build confidence, burn energy and spend their day surrounded by care, routine and familiar faces.</p>
-    <a class="tlink" href="/farm-adventure">Add a Farm Adventure</a></div>
+    <a class="tlink" href="/dog-farm-adventure-auckland">Add a Farm Adventure</a></div>
 </div></section>
-''' + faq([("x","Are all breeds welcome?","Yes, as long as they are friendly, social and up to date with their vaccinations. Each dog is assessed before joining group play."),
- ("x","What are your hours?","7:00 am to 7:00 pm, Monday to Friday."),
- ("x","How do you group the dogs?","By energy level and temperament, so every dog has a safe and positive day."),
- ("x","Which vaccinations are required?","Core vaccinations, including kennel cough, must be up to date.")]) + cta()
-page("dog-daycare", "Dog Daycare North Shore Auckland | Woofland", f"Cage-free, fully supervised dog daycare on Auckland's North Shore. From ${PACK_20} a day, with Woof Van pick-up and drop-off.", daycare)
+''' + faq(DAY_FAQ) + cta()
+page("dog-daycare", "Dog Daycare Auckland | Cage-Free Daycare | Woofland", f"Cage-free dog daycare in Auckland. Fully supervised play from ${CASUAL_DAY}/day, or ${PACK_10}/day on a 10-session pack. Founded by a vet. Book a free trial.", daycare, DAY_FAQ)
 
 # ---------------- HOTEL ----------------
+HOTEL_FAQ = [("x","Does someone really stay overnight?","Yes. In the home-like lounge a caregiver stays and sleeps with the dogs, and staff are present in the building at all times."),
+ ("x","What should I bring?","Their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home."),
+ ("x","Do new dogs need an assessment?","Yes. " + TRIAL + " We confirm stays after a successful trial."),
+ ("x","What time is check-in?",CHECKIN),
+ ("x","What time is check-out?",CHECKOUT)]
 hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<span class="ln"><span>Someone is</span></span><span class="ln"><span>always <span class="it">home.</span></span></span>',
-  "A home-like dog hotel where a caregiver sleeps beside the dogs at night. Clean, secure, fully supervised, and designed for calm sleep and happy days.", "/img/corridor.webp", "Sleeping pods at the Woofland Dog Hotel", "Hotel",
+  "A home-like dog hotel where a caregiver sleeps beside the dogs at night. Clean, secure, fully supervised, and designed for calm sleep and happy days.", "/img/lounge2.webp", "Dogs asleep in the home-like lounge at the Woofland Dog Hotel", "Hotel",
   '<a class="btn line mag" href="#rooms">See the rooms <i></i></a>') + f'''
 <section class="night" aria-label="Overnight care" data-parbox style="min-height:76svh">
   <div class="bg" data-par="10"><img src="/img/suite.webp" alt="A dog asleep at Woofland" loading="lazy"></div><div class="stars"></div>
@@ -442,7 +507,7 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
   <div class="svc-head"><div><div class="eyebrow">Stay your way</div><h2 class="display h2" style="margin-top:1rem">Three ways to <span class="it">stay.</span></h2></div><p>Different dogs rest differently. We match the room and routine to temperament, social comfort and wellbeing.</p></div>
   <div class="room" data-room="0"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span><small>Pack Lounge &middot; a caregiver sleeps in the room</small></h3>
     <p>A shared, home-style space with couches and soft bedding for dogs who enjoy company. Overnight, a team member sleeps in the lounge with them.</p>
-    <span class="pr">${LOUNGE}<small>per night. ${LOUNGE_REGULAR} for regular daycare dogs.</small></span><span class="inl"><img src="/img/lounge.webp" alt="Home-like lounge" loading="lazy"></span></div>
+    <span class="pr">${LOUNGE}<small>per night. ${LOUNGE_REGULAR} for regular daycare dogs.</small></span><span class="inl"><img src="/img/lounge2.webp" alt="Home-like lounge" loading="lazy"></span></div>
   <div class="room" data-room="1"><span class="n">02</span><h3 class="display">Private Pod<small>Paw Pod &middot; for dogs who rest best alone, with someone checking on them through the night</small></h3>
     <p>A cosy private pod for dogs who rest best alone. Climate controlled with monitored airflow, comfortable bedding and gentle lighting.</p>
     <span class="pr">${POD}<small>per night. ${POD_REGULAR} for regular daycare dogs.</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></div>
@@ -452,18 +517,21 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
   <div class="note"><b>Regular daycare rate.</b> For dogs who have attended Woofland at least once every fortnight for a minimum of three consecutive months.</div>
   <div class="note"><b>Pack Lounge and Paw Pod discounts.</b> The second dog gets 10% off and each additional dog gets 5% off. For longer stays, the first dog gets 5% off from 16 nights or 10% off from 31 nights.</div>
   <div class="note"><b>Alpha Suite.</b> The nightly rate covers one or two dogs from the same family. A third dog costs an extra ${SUITE_THIRD} per night, or ${SUITE_THIRD_REGULAR} at the regular daycare rate. The suite is excluded from multi-dog and long-stay discounts.</div>
-  <div class="note"><b>Late collection.</b> {CHECKOUT}</div>
+  <div class="note" id="times"><b>Check-in.</b> {CHECKIN}</div>
+  <div class="note"><b>Check-out.</b> {CHECKOUT}</div>
   <div class="note"><b>Hotel transport.</b> Pick-up and drop-off across the North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville, Westgate, Massey, Ponsonby and Grey Lynn. One way ${HOTEL_ONE_WAY}, return ${HOTEL_RETURN}. Silverdale, Auckland CBD or any surrounding suburb: <a href="#contact">contact us</a> for a quote. {TRANSPORT_FEE}</div>
 </div></section>
-<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite.webp" alt=""></div>
-''' + faq([("x","Does someone really stay overnight?","Yes. In the home-like lounge a caregiver stays and sleeps with the dogs, and staff are present in the building at all times."),
- ("x","What should I bring?","Their bed, food, favourite toy and any necessary medication, so they feel comfortable and at home."),
- ("x","Do new dogs need an assessment?","Yes. " + TRIAL + " We confirm stays after a successful trial."),
- ("x","When can I drop off and pick up?","Please arrange your arrival time with us. " + CHECKOUT)]) + cta("Planning a trip? <span class=\"it\">Start here.</span>", "Book a free trial and assessment, and we will help you choose the right room for your dog.")
-page("dog-hotel", "Dog Hotel & Boarding Auckland | Woofland", "A home-like dog hotel on Auckland's North Shore where a caregiver sleeps beside the dogs at night. A home-like lounge, private pods and family suites.", hotel)
+<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite.webp" alt=""></div>
+''' + faq(HOTEL_FAQ) + cta("Planning a trip? <span class=\"it\">Start here.</span>", "Book a free trial and assessment, and we will help you choose the right room for your dog.")
+page("dog-boarding", "Dog Boarding Auckland | Cage-Free, Overnight Carer | Woofland", f"Cage-free dog boarding in Auckland from ${POD_REGULAR}/night. Dogs sleep in a home-style bedroom with a caregiver staying in the room, free to roam. Book today.", hotel, HOTEL_FAQ)
 
 # ---------------- FARM ----------------
-farm = phero("Farm Adventure", f"${FARM_PRICE} per dog in addition to daycare", '<span class="ln"><span>A real farm.</span></span><span class="ln"><span>Not just <span class="it">a walk.</span></span></span>',
+FARM_FAQ = [("x","Is Farm Adventure included in daycare?",f"No. The Thursday farm visit costs ${FARM_PRICE} per eligible dog in addition to the usual daycare fee."),
+ ("x","How long do dogs spend at the farm?","At least two hours, depending on the day's routine, weather, safety and operational conditions."),
+ ("x","Do dogs go home dirty?","No. Dogs are washed as needed after the farm session."),
+ ("x","Can my dog do Farm Adventure without daycare?","No. Farm Adventure is linked to a normal daycare booking."),
+ ("x","Is it suitable for every dog?","No. It depends on the dog's temperament, behaviour, confidence, health and suitability for a supervised farm environment.")]
+farm = phero("Farm Adventure", f"Farm Adventure dog daycare, Auckland &middot; ${FARM_PRICE} per dog on top of daycare", '<span class="ln"><span>A real farm.</span></span><span class="ln"><span>Not just <span class="it">a walk.</span></span></span>',
   "For suitable daycare dogs: at least two hours with paws on the farm, with supervised outdoor play, movement, enrichment and exploration.", "farm", "A Woofland team member with a dog at the farm", "Farm") + f'''
 <section class="sec" style="padding-top:clamp(2rem,5vw,4rem)"><div class="wrap">
   <div class="eyebrow">How it works</div><h2 class="display h2" style="margin-top:1rem">Morning routine, then <span class="it">open fields.</span></h2>
@@ -474,25 +542,21 @@ farm = phero("Farm Adventure", f"${FARM_PRICE} per dog in addition to daycare", 
   </div>
   <div class="note"><b>Who is it for?</b> Daycare dogs who enjoy outdoor environments, sniffing, exploring, running and supervised social play. Suitability depends on temperament, age, confidence, health and behaviour.</div>
 </div></section>
-''' + faq([("x","Is Farm Adventure included in daycare?",f"No. The Thursday farm visit costs ${FARM_PRICE} per eligible dog in addition to the usual daycare fee."),
- ("x","How long do dogs spend at the farm?","At least two hours, depending on the day's routine, weather, safety and operational conditions."),
- ("x","Do dogs go home dirty?","No. Dogs are washed as needed after the farm session."),
- ("x","Can my dog do Farm Adventure without daycare?","No. Farm Adventure is linked to a normal daycare booking."),
- ("x","Is it suitable for every dog?","No. It depends on the dog's temperament, behaviour, confidence, health and suitability for a supervised farm environment.")]) + cta()
-page("farm-adventure", "Dog Farm Adventure Auckland | Woofland", "Woofland Farm Adventure: at least two hours with paws on a real farm, as an add-on to dog daycare on Auckland's North Shore.", farm)
+''' + faq(FARM_FAQ) + cta()
+page("dog-farm-adventure-auckland", "Farm Adventure Dog Daycare Auckland | Woofland", "Woofland Farm Adventure is an add-on to normal daycare, giving suitable dogs at least 2 hours of supervised farm time, outdoor enrichment, washing, rest, and care.", farm, FARM_FAQ)
 
 # ---------------- OSTEO ----------------
-osteo = phero("Osteopathy &amp; Mobility", "New at Woofland", '<span class="ln"><span>Gentle support</span></span><span class="ln"><span>for <span class="it">movement.</span></span></span>',
-  "Selected animal osteopathy consultations hosted at Woofland with visiting practitioner Julie Garreau, for dogs who may benefit from extra support with stiffness, mobility, posture and comfort.", "/img/hero3.webp", "Dogs resting at Woofland", "Mobility") + f'''
+osteo = phero("Osteopathy &amp; Mobility", "Animal osteopathy, Auckland", '<span class="ln"><span>Gentle support</span></span><span class="ln"><span>for <span class="it">movement.</span></span></span>',
+  "Selected animal osteopathy consultations hosted at Woofland with visiting practitioner Julie Garreau, for dogs who may benefit from extra support with stiffness, mobility, posture and comfort.", "/img/hero3.webp", "Dogs resting at Woofland", "Mobility", action=("Ask about an appointment", OSTEO_MAIL)) + f'''
 <section class="sec" style="padding-top:clamp(2rem,5vw,4rem)"><div class="wrap split">
   <div><div class="eyebrow">Meet Julie Garreau</div><h2 class="display h2">Trained in <span class="it">France.</span></h2>
     <p>Julie holds a degree in animal osteopathy from France, validated by the National Council of the Order of Veterinarians in France. She may use animal osteopathy, dry needling and cold laser therapy within her training and professional scope.</p>
     <p>Owners may consider it for dogs showing stiffness, reduced flexibility, slower rising, sensitivity after activity or ageing-related mobility changes.</p></div>
-  <div class="cell" style="min-height:22rem;background:radial-gradient(90% 80% at 30% 20%,rgba(245,166,35,.25),transparent 70%),var(--char)"><div class="k">Convenient for regulars</div><div><h3>Booked alongside daycare or a hotel stay.</h3><p>Contact Woofland to check upcoming consultation availability.</p></div><img class="dogi" src="/img/d4.webp" alt="" loading="lazy" style="width:230px"></div>
+  <div class="cell" style="min-height:22rem;background:radial-gradient(90% 80% at 30% 20%,rgba(255,184,28,.18),transparent 70%),var(--char)"><div class="k">Convenient for regulars</div><div><h3>Booked alongside daycare or a hotel stay.</h3><p>Contact Woofland to check upcoming consultation availability.</p></div><img class="dogi" src="/img/d4.webp" alt="" loading="lazy" style="width:200px;top:1.6rem;right:1.4rem;bottom:auto"></div>
 </div>
 <div class="wrap"><div class="note"><b>Important note.</b> Julie Garreau is not registered as an osteopath in New Zealand. Animal osteopathy consultations at Woofland do not replace veterinary diagnosis, veterinary treatment or emergency veterinary care. If your dog is unwell, injured or in pain, please contact your veterinarian first.</div></div></section>
-''' + cta("Ask about an <span class=\"it\">appointment.</span>", f"Call {PHONE} or email {EMAIL} to check upcoming consultation dates.")
-page("dog-osteopathy", "Dog Osteopathy & Mobility Support Auckland | Woofland", "Animal osteopathy consultations hosted at Woofland on Auckland's North Shore with visiting practitioner Julie Garreau.", osteo)
+''' + cta("Ask about an <span class=\"it\">appointment.</span>", f"Call {PHONE} or email {EMAIL} to check upcoming consultation dates.", ("Ask about an appointment", OSTEO_MAIL))
+page("dog-osteopathy-mobility-support", "Dog Osteopathy & Mobility Support | Woofland Dog Daycare & Hotel", "Woofland hosts animal osteopathy consultations in Auckland with visiting practitioner Julie Garreau. Gentle support for dogs with movement, mobility, comfort, and wellbeing.", osteo)
 
 # ---------------- ABOUT ----------------
 about = phero("Our Story", "About Woofland", '<span class="ln"><span>Built for</span></span><span class="ln"><span><span class="it">Hapu.</span></span></span>',
@@ -511,5 +575,5 @@ about = phero("Our Story", "About Woofland", '<span class="ln"><span>Built for</
   <figure class="frame clip" data-parbox style="margin:0">{img_tag("ryan", "Ryan, founder of Woofland, with a dog")}</figure>
 </div></section>
 ''' + cta("Come and <span class=\"it\">meet us.</span>", "Book a free trial and assessment, and see why dogs love spending their days with us.")
-page("about", "Our Story | Woofland Dog Daycare & Hotel Auckland", "How a couple and their dog Hapu started Woofland: purpose-built, cage-free dog care on Auckland's North Shore.", about)
+page("about-woofland", "About Dog Daycare & Hotel | Woofland | Auckland", "Meet the team behind Auckland's premium dog daycare & dog hotel. Learn how Woofland became North Shore's trusted cage-free dog care facility.", about)
 print("built")
