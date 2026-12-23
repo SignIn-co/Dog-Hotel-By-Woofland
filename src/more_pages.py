@@ -1,0 +1,328 @@
+"""Pages carried over from the live Wix site into the new design: local pages, pricing, blog, legal, contact, careers.
+Run by build.py, which passes in its own helpers and prices (single source of truth for every price and policy)."""
+import datetime, html, json, os, re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+def load(n):
+    with open(os.path.join(HERE, "content", n)) as f:
+        return json.load(f)
+
+def build(g):
+    OUT, LIVE, SITE, PRODUCTION = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"]
+    BOOK, REGISTER, LOGIN = g["BOOK"], g["REGISTER"], g["LOGIN"]
+    btn, faq, cta, phero, img_tag, page = g["btn"], g["faq"], g["cta"], g["phero"], g["img_tag"], g["page"]
+    PAGES, SEO, BLOG = load("pages.json"), load("seo.json"), load("posts.json")
+    fill = lambda t: t.replace("{BOOK}", BOOK)
+    plain = lambda t: html.unescape(re.sub(r"<[^>]+>", "", t))
+    arrow = lambda t: t.replace("→", "").strip()
+    built = []
+
+    def out(name, title, desc, body, faqs=()):
+        page(name, title, desc, body, faqs)
+        built.append("/" + name)
+
+    def it(h):
+        """Mango on the last word or two, as in the rest of the design."""
+        w = html.escape(h, quote=False).split(" ")
+        n = 1 if len(w) < 4 or len(w[-1]) > 7 else 2
+        return " ".join(w[:-n]) + ' <span class="it">' + " ".join(w[-n:]) + "</span>" if len(w) > 1 else w[0]
+
+    def dhead(crumb, h1, lead="", note="", cls=""):
+        return f'''<section class="dhead {cls}"><div class="wrap"><div class="crumb"><a href="/">Woofland</a> / {crumb}</div>
+  <h1 class="display">{h1}</h1>{f'<p class="lead">{lead}</p>' if lead else ""}{f'<p class="dmeta">{note}</p>' if note else ""}</div></section>'''
+
+    def cards(cs):
+        cell = lambda c: f'''<div class="cell"><div class="k">{html.escape(c[1])}</div><div><h3>{html.escape(arrow(c[2]))}</h3><p>{fill(c[3])}</p></div></div>'''
+        n = len(cs)
+        return f'<div class="feat g{2 if n in (2, 4) else 3}">' + "".join(map(cell, cs)) + "</div>"
+
+    def render(tokens):
+        """Turns the converted content into sections of the new design. Returns (sections html, faqs, closing call to action)."""
+        close = None
+        if len(tokens) > 3 and tokens[-1][0] == "btn" and tokens[-2][0] == "p":
+            if tokens[-3][0] in ("p", "h2", "h3"):
+                close, tokens = (plain(tokens[-3][1]), plain(tokens[-2][1])), tokens[:-3]
+            else:
+                tokens = tokens[:-1]
+        secs, cur, eyebrow = [], None, ""
+        for t in tokens:
+            if t[0] == "eyebrow": eyebrow = t[1]; continue
+            if t[0] == "h2":
+                cur = {"h": t[1], "e": eyebrow or (t[2] if len(t) > 2 else ""), "b": []}; secs.append(cur); eyebrow = ""; continue
+            if cur is not None: cur["b"].append(t)
+        html_out, faqs = [], []
+        for s in secs:
+            if s["h"] == "Find Woofland": continue          # the footer carries these details on every page
+            qs = [("x", t[1], fill(t[2])) for t in s["b"] if t[0] == "faq"]
+            if qs:
+                faqs += qs; html_out.append(faq(qs)); continue
+            intro, body, links, box, blocks = [], [], [], [], []
+            for t in s["b"]:
+                k = t[0]
+                if k == "p" and not blocks: (intro if not body and not box else body).append(f"<p>{fill(t[1])}</p>")
+                elif k == "p": blocks[-1][1].append(f"<p>{fill(t[1])}</p>")
+                elif k == "h3": blocks.append([t[1], []])
+                elif k == "card" and t[4] and not t[2]: links.append((arrow(plain(t[3])), fill(t[4])))
+                elif k == "card" and t[4] and not t[3]: links.append((arrow(t[2]), fill(t[4])))
+                elif k == "card" and t[2] and not t[3] and not t[4]: blocks.append([t[2], []])
+                elif k == "card": box.append(t)
+                elif k in ("ul", "ol"):
+                    x = f"<{k}>" + "".join(f"<li>{fill(i)}</li>" for i in t[1]) + f"</{k}>"
+                    (blocks[-1][1] if blocks else body).append(x)
+                elif k == "table":
+                    r = t[1]
+                    body.append('<div class="gtable"><table><thead><tr>' + "".join(f"<th>{c}</th>" for c in r[0]) + "</tr></thead><tbody>" + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in x) + "</tr>" for x in r[1:]) + "</tbody></table></div>")
+                elif k == "tags":
+                    tag = lambda x: f'<a href="{x[1]}">{html.escape(x[0])}</a>' if x[1] else f"<span>{html.escape(x[0])}</span>"
+                    y = '<div class="gtags">' + "".join(map(tag, t[1])) + "</div>"
+                    if blocks and not blocks[-1][1]: blocks.pop()
+                    body.append(y)
+                elif k == "review":
+                    body.append(f'<blockquote class="grev"><p>{html.escape(t[1])}</p><cite>{html.escape(t[2])}, Google review</cite></blockquote>')
+                elif k == "note": body.append(f'<div class="note">{fill(t[1])}</div>')
+            revs = [b for b in body if b.startswith("<blockquote")]
+            body = [b for b in body if not b.startswith("<blockquote")] + ([f'<div class="grevs">{"".join(revs)}</div>'] if revs else [])
+            e = f'<div class="eyebrow">{html.escape(s["e"])}</div>' if s["e"] else ""
+            x = f'<div class="ghead"><div>{e}<h2 class="display">{it(s["h"])}</h2></div><div class="gintro">{"".join(intro)}</div></div>'
+            if box: x += cards(box)
+            if blocks: x += '<div class="gblocks">' + "".join(f"<div><h3>{html.escape(arrow(h))}</h3>{''.join(b)}</div>" for h, b in blocks) + "</div>"
+            x += "".join(body)
+            if links: x += f'<nav class="glinks" aria-label="{html.escape(s["h"])}">' + "".join(f'<a href="{h}">{html.escape(t)}</a>' for t, h in links) + "</nav>"
+            html_out.append(f'<section class="gsec"><div class="wrap">{x}</div></section>')
+        return "".join(html_out), faqs, close
+
+    # ---------------- LOCAL AND SERVICE PAGES ----------------
+    LOCAL = {
+        "dog-daycare-north-shore": ("Daycare", "play2", "A Woofland team member playing with dogs on the daycare floor"),
+        "dog-daycare-takapuna": ("Takapuna", "space", "Dogs with a Woofland team member in the daycare space"),
+        "dog-daycare-albany": ("Albany", "play3", "Happy dogs around a Woofland team member"),
+        "dog-daycare-wairau-valley": ("Wairau", "storefront", "The Woofland building on Wairau Road"),
+        "dog-daycare-auckland-city": ("City", "play2", "Dogs playing on the Woofland daycare floor"),
+        "dog-daycare-and-boarding-auckland": ("Woofland", "space", "Dogs with a Woofland team member in the daycare space"),
+        "dog-care-north-shore": ("Care", "play3", "Happy dogs around a Woofland team member"),
+        "dog-boarding-auckland": ("Boarding", "lounge2", "Dogs asleep in the home-like lounge"),
+        "dog-hotel-auckland": ("Hotel", "suite", "Three dogs relaxing in the Alpha Suite"),
+        "dog-transport-auckland": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
+        "dog-pick-up-and-drop-off-north-shore": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
+        "typical-day-at-dog-daycare": ("Daycare", "play3", "Happy dogs around a Woofland team member"),
+        "why-woofland-hotel-boarding-is-the-bes": ("Hotel", "lounge2", "Dogs asleep in the home-like lounge"),
+    }
+    names = {k: next(t[1] for t in PAGES[k] if t[0] == "h1") for k in LOCAL}
+    for name, (word, img, alt) in LOCAL.items():
+        tk = PAGES[name]
+        first = next(i for i, t in enumerate(tk) if t[0] == "h2")
+        top, rest = tk[:first], tk[first:]
+        if top and top[-1][0] == "eyebrow": rest = [top.pop()] + rest
+        get = lambda k: next((t for t in top if t[0] == k), None)
+        lead = get("lead") or get("p")
+        eb = (get("eyebrow") or ["", "Woofland"])[1]
+        second = '<a class="btn line mag" href="/booking-pricing">See pricing <i></i></a>'
+        body = phero(html.escape(names[name], quote=False), html.escape(eb), it(names[name]), fill(lead[1]), f"/img/{img}.webp", alt, word, second).replace('class="phero"', 'class="phero guide"', 1)
+        trust = get("trust")
+        if trust: body += '<div class="gtrust"><div class="wrap">' + "".join(f"<span>{html.escape(x)}</span>" for x in trust[1]) + "</div></div>"
+        panel = get("panel")
+        extra = ""
+        if panel: extra += f'<div class="gpanel"><h2>{html.escape(panel[1])}</h2><ul>' + "".join(f"<li>{html.escape(x)}</li>" for x in panel[2]) + "</ul></div>"
+        for t in top:
+            if t[0] == "note": extra += f'<div class="note">{fill(t[1]).replace("Simple answer ", "<b>Simple answer.</b> ")}</div>'
+            if t[0] == "p" and t is not lead: extra += f'<div class="note">{fill(t[1])}</div>'
+        if extra: body += f'<section class="gsec gtop"><div class="wrap">{extra}</div></section>'
+        secs, faqs, close = render(rest)
+        body += secs + (cta(it(close[0]), close[1]) if close else cta())
+        out(name, *SEO["/" + name], body, faqs)
+
+    # ---------------- PRICING ----------------
+    day, hotel = g["daycare"], g["hotel"]
+    day_prices = day[day.index('<section class="sec" id="pricing"'):]
+    day_prices = day_prices[:day_prices.index("</div></section>") + 16].replace('<p class="lead" style="margin:1rem 0 0">Looking for overnight stays? <a class="tlink" href="/dog-boarding#rooms">See hotel prices</a></p>', "").replace("Daycare options", "Dog daycare")
+    notes = hotel[hotel.index('<section class="sec" style="padding-top:0" aria-label="Rates and times">'):]
+    notes = notes[:notes.index("</div></section>") + 16]
+    row = lambda r, own, text: f'''<tr><th scope="row">{r["name"]}<small>{own} &middot; {text}</small></th><td>${r["standard"]}</td><td>${r["regular"]}</td></tr>'''
+    R = g["RATES"]
+    hotel_prices = f'''<section class="sec" id="hotel-pricing" style="padding-top:0"><div class="wrap">
+  <div class="eyebrow">Dog hotel</div><h2 class="display h2" style="margin-top:1rem">Per night, <span class="it">per room.</span></h2>
+  <div class="gtable rates"><table><thead><tr><th scope="col">Room</th><th scope="col">Per night</th><th scope="col">Regular daycare dogs</th></tr></thead><tbody>
+  {row(R["lounge"], "Pack Lounge", "a caregiver sleeps in the room")}{row(R["pod"], "Paw Pod", "their own quiet space")}{row(R["suite"], "Alpha Suite", "one price for one or two dogs from the same family")}
+  <tr><th scope="row">Third dog in the Family Suite<small>on top of the suite price</small></th><td>${R["suite"]["third"]}</td><td>${R["suite"]["thirdRegular"]}</td></tr></tbody></table></div>
+</div></section>'''
+    pricing = dhead("Pricing", 'Prices, <span class="it">plain and simple.</span>', "Every daycare and dog hotel price in one place. New dogs start with a free assessment and trial.",
+        cls="pr").replace("</div></section>", f'<div class="row">{btn("Book Free Trial")}<a class="btn line mag" href="#quote">Get a hotel quote <i></i></a></div></div></section>') + day_prices + hotel_prices + g["QUOTE"] + notes + cta()
+    out("booking-pricing", *SEO["/booking-pricing"], pricing.replace('id="pricing" style="padding-top:0"', 'id="pricing" style="padding-top:clamp(2rem,5vw,4rem)"'))
+
+    # ---------------- LONG WEEKENDS ----------------
+    rooms = hotel[hotel.index('<section class="sec" id="rooms">'):]
+    rooms = rooms[:rooms.index("</div></section>") + 16]
+    def holiday(name, title, lead, when, expect, notes_):
+        li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
+        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite.webp", "Three dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
+        body += f'''<section class="gsec"><div class="wrap"><div class="gblocks three"><div><h2>Key details</h2>{li(when)}</div><div><h2>What to expect</h2>{"".join(f"<p>{x}</p>" for x in expect)}</div><div><h2>Booking notes</h2>{li(notes_)}</div></div>
+  <div class="note"><b>Holiday transport.</b> {g["TRANSPORT_FEE"]} <a href="/dog-boarding#times">See check-in, check-out and transport details</a>.</div></div></section>'''
+        out(name, *SEO["/" + name], body + rooms.replace('id="rooms"', 'id="rooms" style="padding-top:0"') + cta("Going away? <span class=\"it\">Book early.</span>", "New to Woofland? Start with a free assessment and trial, so your dog knows us before the long weekend."))
+    holiday("waitangi-dog-hotel-auckland", "Waitangi Weekend Dog Hotel", "If you’re away over the Waitangi Day long weekend and need care for your dog, Woofland offers dog hotel stays with a structured routine, supervised time and clean rest areas.",
+        ["Dates covered: Waitangi Day long weekend", "Suitable for dogs comfortable around other dogs", "Supervised during the day", "Structured daily routine", "Clear drop-off and pick-up times"],
+        ["Dogs are managed with consistency and structure across the day.", "Numbers are kept controlled so dogs can settle properly, especially over short holiday stays. This is a steady environment designed to reduce unnecessary stress.", "This option suits dogs that do well with routine and group management. Each enquiry is reviewed to make sure the fit is right for the dog and the group."],
+        ["Limited spaces for the long weekend", "Availability is confirmed after reviewing your dog’s details and dates", "Bookings are confirmed on a first-in, first-confirmed basis"])
+    holiday("easter-dog-hotel-auckland", "Easter Weekend Dog Hotel", "If you need care for your dog over the Easter long weekend, Woofland offers dog hotel stays with a structured daily routine, supervised time and clean rest areas. Spaces are limited for long weekends, and bookings close once capacity is reached.",
+        ["Dates covered: Easter weekend", "Suitable for dogs that are comfortable around other dogs", "Supervised during the day", "Set rest periods and consistent routine", "Clear drop-off and pick-up times"],
+        ["Dogs stay in a steady, predictable environment.", "No overcrowding, no rotating chaos, no guesswork.", "The focus is on routine, supervision, and dogs settling properly over the stay."],
+        ["Spaces are limited", "Bookings are confirmed on a first-in, first-confirmed basis", "Availability depends on dog size, temperament and dates"])
+
+    # ---------------- TERMS, PRIVACY, QUICK READ ----------------
+    def legal(name, lead_note):
+        tk = PAGES[name]; h1 = next(t[1] for t in tk if t[0] == "h1"); b, li, head = [], [], []
+        def flush():
+            if li: b.append("<ul>" + "".join(f"<li>{x}</li>" for x in li) + "</ul>"); li.clear()
+        started = False
+        for t in tk:
+            k = t[0]
+            if k != "li": flush()
+            if k in ("eyebrow", "h1"): continue
+            if k == "lead" and not head: head.append(t[1]); continue
+            if k == "note": b.append(f'<div class="note">{t[1]}</div>')
+            elif k == "lead": b.append(f"<p>{t[1]}</p>")
+            elif k == "h2": b.append(f'<h2 class="display">{html.escape(t[1], quote=False)}{f" <small>{html.escape(t[2])}</small>" if len(t) > 2 and t[2] else ""}</h2>')
+            elif k == "h3": b.append(f"<h2>{html.escape(t[1], quote=False)}</h2>" if name.startswith("quick") else f"<h3>{html.escape(t[1], quote=False)}</h3>")
+            elif k == "p": b.append(f"<p>{t[1]}</p>")
+            elif k == "li": li.append(t[1])
+            elif k in ("ul", "ol"): b.append(f"<{k}>" + "".join(f"<li>{x}</li>" for x in t[1]) + f"</{k}>")
+            elif k == "table": b.append('<div class="gtable"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in t[1]) + "</table></div>")
+            elif k == "card": b.append(f"<p><strong>{html.escape(t[2])}.</strong> {t[3]}</p>")
+            elif k == "faq":
+                if not any("dfaq" in x for x in b[-1:]): pass
+                b.append(f'<details class="dfaq"><summary>{html.escape(t[1], quote=False)}</summary><div><p>{t[2]}</p></div></details>')
+            elif k == "clause":
+                sub, ul = [], []
+                for s in t[3]:
+                    if s[0] == "li": ul.append(s[1]); continue
+                    if ul: sub.append("<ul>" + "".join(f"<li>{x}</li>" for x in ul) + "</ul>"); ul = []
+                    if s[0] == "h3": sub.append(f"<h3>{html.escape(s[1], quote=False)}</h3>")
+                    elif s[0] == "h2": sub.append(f"<h3>{html.escape(s[1], quote=False)}</h3>")
+                    elif s[0] in ("p", "note", "lead"): sub.append(f"<p>{s[1]}</p>")
+                    elif s[0] in ("ul", "ol"): sub.append(f"<{s[0]}>" + "".join(f"<li>{x}</li>" for x in s[1]) + f"</{s[0]}>")
+                    elif s[0] == "table": sub.append('<div class="gtable"><table>' + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in s[1]) + "</table></div>")
+                    elif s[0] == "card": sub.append(f"<p><strong>{html.escape(s[2])}</strong> {s[3]}</p>")
+                    else: raise ValueError(s)
+                if ul: sub.append("<ul>" + "".join(f"<li>{x}</li>" for x in ul) + "</ul>")
+                b.append(f'<details><summary><b>{html.escape(t[1])}</b> {html.escape(t[2], quote=False)}</summary><div>{"".join(sub)}</div></details>')
+            else: raise ValueError(t)
+        flush()
+        out(name, *SEO["/" + name], dhead(html.escape(h1, quote=False), it(h1), fill(head[0]) if head else "", lead_note) + f'<section class="doc"><div class="wrap">{"".join(b)}</div></section>')
+    legal("terms-conditions", '<a href="/quick-read-terms-conditions">Read the short version</a>')
+    legal("privacy-policy", "")
+    legal("quick-read-terms-conditions", '<a href="/terms-conditions">Read the full Terms &amp; Conditions</a>')
+
+    # ---------------- CONTACT, LOGIN, REGISTRATION, CAREERS, THANK YOU ----------------
+    cell = lambda k, h, p: f'<div class="cell"><div class="k">{k}</div><div><h2>{h}</h2><p>{p}</p></div></div>'
+    contact = dhead("Contact", 'Talk to <span class="it">us.</span>', "Questions about daycare, a hotel stay or your dog’s first visit? Call, email or come and see us by appointment.") + f'''
+<section class="gsec gtop"><div class="wrap"><div class="feat g2">
+  {cell("Call", g["PHONE"], "Monday to Friday, 7 am to 7 pm.")}{cell("Email", g["EMAIL"], "Tell us your dog’s name, breed and age, and what you need. It helps us give you a proper answer.")}
+  {cell("Visit", f'<a href="{g["DIRECTIONS"]}">137 Wairau Road, Wairau Valley</a>', "Auckland 0627. Facility tours run on weekends by arrangement, so please book before you come.")}{cell("Opening hours", "Daycare: 7 am to 7 pm", f'{g["HOURS"]}. {g["WEEKEND"]}.')}
+</div><div class="row">{btn("Book Free Trial")}<a class="btn line mag" href="{g["GMAPS"]}">See us on Google <i></i></a></div></div></section>'''
+    out("contact-woofland", *SEO["/contact-woofland"], contact + cta())
+    portal = "https://portal.junglechief.com/Account/Login?ReturnUrl=%2F"
+    login = dhead("Client login", 'Woofland <span class="it">client portal.</span>', "Book daycare and hotel stays, and keep your dog’s details up to date.") + f'''
+<section class="gsec gtop"><div class="wrap"><div class="feat g2 gdoors">
+  <div class="cell"><div class="k">Registered clients</div><div><h2>Already part of the family?</h2><p>Log in to manage bookings and update your details.</p><a class="btn" href="{portal}">Go to portal <i></i></a></div></div>
+  <div class="cell"><div class="k">New clients</div><div><h2>New to Woofland?</h2><p>Start with a free assessment and trial. Once your dog has passed, register and you can book online.</p><div class="row">{btn("Book Free Trial")}<a class="btn line" href="/new-dog-registration">Register your dog <i></i></a></div></div></div>
+</div></div></section>'''
+    out("client-login", *SEO["/client-login"], login)
+    form = "https://forms.wix.com/r/7184385906244059142"
+    reg = dhead("Registration", 'Register <span class="it">your dog.</span>', "For dogs who have passed their free assessment and trial. It takes a few minutes.") + f'''
+<section class="gsec gtop"><div class="wrap"><div class="row gformbtn"><a class="btn" href="{form}">Open the registration form <i></i></a></div>
+  <iframe class="gform" src="{form}" title="Woofland client registration form" loading="lazy"></iframe></div></section>'''
+    out("new-dog-registration", *SEO["/new-dog-registration"], reg)
+    mail = "mailto:careers@woofland.co.nz?subject=Working%20at%20Woofland"
+    careers = phero("Careers", "Careers", 'Join the <span class="it">Woofland team.</span>', "At Woofland, we know that working with dogs is more than just a job. If you’re dedicated to exceptional care and want to be part of a team that truly makes a difference to dogs and their owners, we’d like to hear from you.", "/img/play3.webp", "A Woofland team member with happy dogs", "Careers", "", ("Send us your CV", mail)).replace('class="phero"', 'class="phero guide"', 1) + f'''
+<section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">What we <span class="it">look for.</span></h2></div><div class="gintro"><p>Email your CV and a short cover letter to <a href="{mail}">careers@woofland.co.nz</a>. Tell us about your experience and why you’d be a great fit.</p></div></div>
+  <div class="feat g3">{cell("Care", "A genuine love for dogs", "And a real commitment to their care and wellbeing, with dogs of every size.")}{cell("Attention", "Calm, watchful handling", "You notice behaviour and comfort, and act early.")}{cell("Teamwork", "Reliable and positive", "Clear communication with the team and with dog owners. Previous dog care experience helps, but it isn’t essential.")}</div>
+  <div class="note"><b>You’ll need</b> the right to work in New Zealand. Roles that involve transport also need a full driver’s licence and a clean driving record.</div></div></section>'''
+    out("careers", "Careers | Woofland Dog Daycare & Hotel", "Looking for a career in dog care? Woofland is a team of passionate dog lovers on Auckland's North Shore. Send us your CV.", careers)
+    thanks = dhead("Thank you", 'Thank you for <span class="it">reaching out!</span>', "We’ve received your request and one of our team members will get back to you shortly.") + f'<section class="gsec gtop"><div class="wrap"><div class="row"><a class="btn" href="/">Back to the home page <i></i></a><a class="btn line" href="https://www.instagram.com/wooflandnz/">See the pack on Instagram <i></i></a></div></div></section>'
+    for n in ("thanks-gads", "thanks-for-submitting-assesment"):
+        out(n, "Thank you | Woofland Dog Daycare & Hotel", "Thanks for your submission. We'll be in touch soon.", thanks)
+
+    # ---------------- BLOG ----------------
+    media = lambda i: i.split("/media/")[-1]
+    def wix(i, w, h=None, fit=False):
+        i = media(i)
+        return f"https://static.wixstatic.com/media/{i}/v1/{'fit' if fit else 'fill'}/w_{w},h_{h or w},al_c,q_82,enc_avif,quality_auto/{i}"
+    posts, cats = BLOG["posts"], {c[0]: (c[1], c[2]) for c in BLOG["categories"] if c[3]}
+    nice = lambda s: (lambda d: f"{d.day} {d:%B %Y}")(datetime.datetime.fromisoformat(s.replace("Z", "+00:00")) + datetime.timedelta(hours=12))
+    LINKS = {"/assesment-free-trial-booking": BOOK, "/free-trial-doggy-daycare-session": BOOK, "/book-online": BOOK, "/dog-boarding-registration": BOOK}
+    def url(h):
+        h = html.unescape(h).strip()
+        m = re.match(r"(?:https?://)?(?:www\.)?woofland\.co\.nz(/.*)?$", h)
+        if m: h = m.group(1) or "/"
+        return html.escape(LINKS.get(h.split("?")[0].rstrip("/"), h))
+    def body_of(p):
+        h, first = p["html"], []
+        def fig(m):
+            a = dict(re.findall(r'data-(\w+)="([^"]*)"', m.group(1))); cap = m.group(2)
+            if "video" in a:
+                v = re.search(r"(?:v=|shorts/|youtu\.be/)([\w-]{11})", a["video"])
+                tall = " tall" if "shorts" in a["video"] else ""
+                t = plain(cap) or p["title"]
+                return f'<figure class="gvid{tall}"><iframe src="https://www.youtube-nocookie.com/embed/{v.group(1)}" title="{html.escape(t)}" loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>{cap}</figure>' if v else ""
+            i = media(a["img"])
+            if not first and p.get("cover") and i == media(p["cover"]): first.append(1); return ""   # already shown as the cover
+            first.append(1)
+            w, hh = int(a.get("w") or 1200), int(a.get("h") or 900); s = min(1, 1200 / max(w, hh)); w, hh = round(w * s), round(hh * s)
+            im = f'<img src="{wix(i, w, hh, True)}" width="{w}" height="{hh}" alt="{a.get("alt") or html.escape(plain(cap))}" loading="lazy">'
+            if a.get("link"): im = f'<a href="{url(a["link"])}">{im}</a>'
+            return f'<figure{" class=\"tall\"" if hh > w else ""}>{im}{cap}</figure>'
+        h = re.sub(r"<figure ([^>]*)>(.*?)</figure>", fig, h, flags=re.S)
+        h = re.sub(r'href="([^"]*)"', lambda m: f'href="{url(m.group(1))}"', h)
+        h = h.replace("<table>", '<div class="gtable"><table>').replace("</table>", "</table></div>")
+        lv = [1]                                            # headings step down one level at a time
+        def hd(m):
+            if m.group(1): return f"</h{lv[-1]}>"
+            lv.append(min(int(m.group(2)), lv[-1] + 1)); return f"<h{lv[-1]}>"
+        h = re.sub(r"<(/?)h([2-4])>", hd, h)
+        h = re.sub("[\U0001F000-\U0001FAFF\u2600-\u27BF\uFE0F\u200D]+ ?", "", h)
+        return re.sub(r'(<a class="btn"[^>]*>)(.*?)</a>', r"\1\2 <i></i></a>", h)
+    def card(slug, eager=False):
+        p = posts[slug]; c = next((cats[i][0] for i in p["cats"] or [] if i in cats), "Woofland")
+        return f'''<article class="bcard"><a href="/post/{slug}"><img src="{wix(p["cover"], 640, 430)}" width="640" height="430" alt=""{"" if eager else ' loading="lazy"'}><span class="k">{html.escape(c)}</span><h2>{html.escape(p["title"], quote=False)}</h2><p>{html.escape(p["excerpt"] or "", quote=False)}</p><time datetime="{p["first"][:10]}">{nice(p["first"])}</time></a></article>'''
+    order = sorted(posts, key=lambda s: posts[s]["first"], reverse=True)
+    chips = lambda on: '<nav class="glinks bcats" aria-label="Blog topics">' + "".join(f'<a href="{h}"{" aria-current=\"page\"" if h == on else ""}>{html.escape(t)}</a>' for h, t in [("/blog", "All posts")] + [("/blog/categories/" + s, l) for l, s in cats.values()]) + "</nav>"
+    def index(name, h1, lead, slugs, title, desc):
+        out(name, title, desc, dhead("Blog", h1, lead) + f'<section class="gsec gtop"><div class="wrap">{chips("/" + name)}<div class="bgrid">{"".join(card(s, i < 3) for i, s in enumerate(slugs))}</div></div></section>' + cta())
+    index("blog", 'The Woofland <span class="it">blog.</span>', "Practical dog care tips, health notes and stories from our daycare and dog hotel.", order, *SEO["/blog"])
+    for cid, (label, slug) in cats.items():
+        ss = [s for s in order if cid in (posts[s]["cats"] or [])]
+        index("blog/categories/" + slug, it(label), "", ss, f"{label} | Woofland Blog", f"Woofland blog posts about {label.lower()}, from our dog daycare and hotel in Auckland.")
+    for i, slug in enumerate(order):
+        p = posts[slug]; title, desc = SEO["/post/" + slug]; desc = desc or p["excerpt"]
+        near = [s for s in order if s != slug and set(posts[s]["cats"] or []) & set(p["cats"] or [])]
+        near = (near + [s for s in order if s != slug and s not in near])[:3]
+        c = next((cats[x] for x in p["cats"] or [] if x in cats), None)
+        cw, ch = p["cw"] or 1200, p["ch"] or 800
+        meta = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": p["title"], "description": desc, "image": wix(p["cover"], 1200, 630), "datePublished": p["first"], "dateModified": p["last"], "mainEntityOfPage": LIVE + "/post/" + slug,
+                "author": {"@type": "Organization", "name": "Woofland Dog Daycare & Hotel", "url": LIVE + "/"}, "publisher": {"@id": LIVE + "/#business"}}
+        body = f'''<article class="post"><header class="dhead"><div class="wrap"><div class="crumb"><a href="/">Woofland</a> / <a href="/blog">Blog</a>{f' / <a href="/blog/categories/{c[1]}">{html.escape(c[0])}</a>' if c else ""}</div>
+  <h1 class="display">{html.escape(p["title"], quote=False)}</h1><p class="dmeta"><time datetime="{p["first"][:10]}">{nice(p["first"])}</time> &middot; {p["min"] or 1} min read</p></div></header>
+  <div class="wrap"><img class="cover" src="{wix(p["cover"], 1280, 720)}" width="1280" height="720" alt="{html.escape(p["calt"] or "")}" fetchpriority="high"></div>
+  <div class="wrap pbody">{body_of(p)}</div></article>
+<script type="application/ld+json">{json.dumps(meta, ensure_ascii=False).replace("</", "<\\/")}</script>
+<section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Keep <span class="it">reading.</span></h2></div></div><div class="bgrid">{"".join(map(card, near))}</div></div></section>''' + cta()
+        out("post/" + slug, title, desc, body)
+        f = os.path.join(OUT, "post", slug + ".html"); d = open(f).read()
+        d = d.replace(f'content="{SITE}/img/share.jpg"', f'content="{html.escape(wix(p["cover"], 1200, 630))}"', 1).replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">', 1)
+        open(f, "w").write(d)
+
+    # ---------------- OLD ADDRESSES ----------------
+    HOME = {"/free-trial-doggy-daycare-session": BOOK, "/book-online": BOOK, "/assesment-free-trial-booking": BOOK, "/dog-boarding-registration": "/new-dog-registration", "/service-page/dog-assessment-trial-session": BOOK,
+        "/dog-boarding-farm-stay": "/dog-boarding", "/dog-daycare-auckland": "/dog-daycare",
+        # offers that have ended
+        "/takapuna-dog-day-out": "/dog-daycare-takapuna", "/brownsbay-dog-day-out-daycare": "/dog-daycare-north-shore", "/valentines-day-dog-daycare-offer": "/booking-pricing", "/international-dog-day-spca": "/booking-pricing", "/exclusive-offer-for-current-clients": "/booking-pricing", "/woofland-gold-ticket": "/booking-pricing", "/tc-freenewyeargiftdaycaresession": "/terms-conditions", "/newyearpresentform": "/booking-pricing",
+        # job adverts written for the old Riverhead site
+        "/caninetransportspecialist": "/careers", "/in-housedogdaycaremanager": "/careers", "/in-housedoghandler": "/careers", "/regulardoghandler": "/careers", "/jobapplication": "/careers",
+        "/event-list": "/", "/events": "/", "/event-details/halloween-at-woofland-dog-costume-competition-2026": "/", "/event-details/meet-woofland-at-barking-mad-takapuna-2026": "/", "/file-share": "/", "/members": "/client-login", "/my-account": "/client-login", "/my-bookings": "/client-login", "/blog/categories/daycare": "/blog/categories/dog-daycare",
+        # first preview of the new design
+        "/dog-hotel": "/dog-boarding", "/farm-adventure": "/dog-farm-adventure-auckland", "/dog-osteopathy": "/dog-osteopathy-mobility-support", "/about": "/about-woofland"}
+    all_pages = ["/", "/dog-daycare", "/dog-boarding", "/dog-farm-adventure-auckland", "/dog-osteopathy-mobility-support", "/about-woofland"] + built
+    json.dump({"pages": all_pages, "moved": HOME}, open(os.path.join(OUT, "routes.json"), "w"), indent=1)
+    hidden = {"/thanks-gads", "/thanks-for-submitting-assesment"}
+    with open(os.path.join(OUT, "sitemap.xml"), "w") as f:
+        f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{LIVE}{p}</loc></url>\n" for p in all_pages if p not in hidden) + "</urlset>\n")
+    print("more pages:", len(built))

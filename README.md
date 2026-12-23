@@ -13,3 +13,9 @@ Preview: https://site.woofland.app (hidden from Google). Live site: https://www.
 - Hotel quote: `assets/quote.js` holds the rules, `src/build.py` the rates. Long-stay discounts apply to the first dog only and never to the Family Suite.
 
 Brand: black `#0a0a0a`, mango yellow `#ffb81c`, cream `#fbf1e2`; Bebas Neue for headlines, DM Sans for text. The opening story plays on a first visit and again after 30 days.
+
+## Pages carried over from the live Wix site
+- `src/more_pages.py` builds the local guides, pricing, blog, terms, contact, login, registration and careers pages.
+- Their wording lives in `src/content/` (`pages.json`, `posts.json`, `seo.json`), read from the live site on 23 December 2026 with `import_live_pages.py`.
+- `routes.json` lists every page and where each old address leads. The preview Worker reads it, and the launch redirects come from it.
+- `sitemap.xml` is for the launch, not the preview.

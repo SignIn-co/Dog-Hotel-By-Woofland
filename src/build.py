@@ -7,8 +7,8 @@ LIVE = "https://www.woofland.co.nz"
 SITE = LIVE if PRODUCTION else "https://site.woofland.app"
 # Every booking button goes straight to the assessment calendar.
 BOOK = LIVE + "/booking-calendar/dog-assessment-trial-session"
-REGISTER = LIVE + "/new-dog-registration"
-LOGIN = LIVE + "/client-login"
+REGISTER = "/new-dog-registration"
+LOGIN = "/client-login"
 GMAPS = "https://www.google.com/maps/search/?api=1&query=Woofland+Dog+Daycare+%26+Hotel&query_place_id=ChIJA3HbypQ_DW0RkW0YpzXgdvQ"
 STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5 1.4-7.1-5.3-5 7.2-.9z"/></svg>'
 S5 = STAR * 5
@@ -41,7 +41,7 @@ BEFORE = "Dogs need to be at least 12 weeks old, with vaccinations up to date, i
 TRANSPORT_FEE = f"A ${TRANSPORT_SURCHARGE} surcharge applies to weekend and public holiday transport."
 CHECKOUT = f"Check-out is by 10 am. Collection after 10 am costs ${HOTEL_LATE}. After 5 pm, an extra night applies instead."
 
-NAV = [("/dog-daycare", "Dog Daycare"), ("/dog-boarding", "Dog Hotel"), ("/dog-daycare#pricing", "Pricing"), ("/dog-farm-adventure-auckland", "Farm Adventure"), ("/about-woofland", "Our Story")]
+NAV = [("/dog-daycare", "Dog Daycare"), ("/dog-boarding", "Dog Hotel"), ("/booking-pricing", "Pricing"), ("/dog-farm-adventure-auckland", "Farm Adventure"), ("/about-woofland", "Our Story")]
 OSTEO_MAIL = "mailto:info@woofland.co.nz?subject=Osteopathy%20appointment"
 
 def btn(label, href=BOOK, cls=""):
@@ -113,7 +113,7 @@ def chrome(path):
     <a href="/"><small>01</small>Home</a>
     <a href="/dog-daycare"><small>02</small>Dog Daycare</a>
     <a href="/dog-boarding"><small>03</small>Dog Hotel</a>
-    <a href="/dog-daycare#pricing"><small>04</small>Pricing</a>
+    <a href="/booking-pricing"><small>04</small>Pricing</a>
     <a href="/dog-farm-adventure-auckland"><small>05</small>Farm Adventure</a>
     <a href="/dog-osteopathy-mobility-support"><small>06</small>Osteopathy &amp; Mobility</a>
     <a href="/about-woofland"><small>07</small>Our Story</a>
@@ -158,7 +158,8 @@ FOOT = f'''<footer class="foot">
       <div class="brandf"><img src="/img/logo.webp" alt="Woofland"><p>Where dogs are dogs.</p>
         <ul><li>Dog Daycare &amp; Hotel</li><li>North Shore, Auckland</li></ul></div>
       <div><h3 class="fh">Services</h3><ul><li><a href="/dog-daycare">Dog Daycare</a></li><li><a href="/dog-boarding">Dog Hotel</a></li><li><a href="/dog-farm-adventure-auckland">Farm Adventure</a></li><li><a href="/dog-osteopathy-mobility-support">Osteopathy &amp; Mobility</a></li><li><a href="/dog-daycare#transport">Woof Van transport</a></li></ul></div>
-      <div><h3 class="fh">Woofland</h3><ul><li><a href="/about-woofland">Our story</a></li><li><a href="/dog-daycare#pricing">Daycare pricing</a></li><li><a href="/dog-boarding#rooms">Hotel pricing</a></li><li><a href="/dog-boarding#quote">Hotel quote</a></li><li><a href="{LOGIN}">Client login</a></li><li><a href="{GMAPS}">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a></li></ul></div>
+      <div><h3 class="fh">Woofland</h3><ul><li><a href="/about-woofland">Our story</a></li><li><a href="/booking-pricing">Pricing</a></li><li><a href="/booking-pricing#quote">Hotel quote</a></li><li><a href="/blog">Blog</a></li><li><a href="/careers">Careers</a></li><li><a href="{LOGIN}">Client login</a></li><li><a href="{GMAPS}">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a></li></ul></div>
+      <div><h3 class="fh">Local guides</h3><ul><li><a href="/dog-daycare-north-shore">Dog daycare North Shore</a></li><li><a href="/dog-daycare-takapuna">Dog daycare Takapuna</a></li><li><a href="/dog-daycare-albany">Dog daycare Albany</a></li><li><a href="/dog-daycare-wairau-valley">Dog daycare Wairau Valley</a></li><li><a href="/dog-daycare-auckland-city">Dog daycare Auckland city</a></li><li><a href="/dog-hotel-auckland">Dog hotel Auckland</a></li><li><a href="/dog-boarding-auckland">Dog boarding Auckland</a></li><li><a href="/dog-transport-auckland">Dog transport Auckland</a></li></ul></div>
     </div>
     <div class="areas"><b>Woof Van pick-up areas</b><span>North Shore</span><span>Dairy Flat</span><span>Riverhead</span><span>Kumeu</span><span>Coatesville</span><span>Hobsonville</span><span>Westgate</span><span>Massey</span><span>Ponsonby</span><span>Grey Lynn</span></div>
     <p class="areasnote">Silverdale, Auckland CBD or any surrounding suburb? <a href="#contact">Contact us</a>, we might be able to help.</p>
@@ -166,7 +167,7 @@ FOOT = f'''<footer class="foot">
   <div class="gw"><img class="fdog" src="/img/d3.webp" alt="" loading="lazy"><div class="giant" aria-hidden="true">Woofland</div></div>
   <div class="legal"><div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6rem 2rem;width:100%">
     <span>&copy; 2026 Woofland Dog Daycare &amp; Hotel. PackPro member 2026.</span>
-    <span><a href="https://www.woofland.co.nz/terms-conditions">Terms &amp; Conditions</a> &nbsp;&middot;&nbsp; <a href="https://www.woofland.co.nz/privacy-policy">Privacy Policy</a></span></div></div>
+    <span><a href="/terms-conditions">Terms &amp; Conditions</a> &nbsp;&middot;&nbsp; <a href="/privacy-policy">Privacy Policy</a></span></div></div>
 </footer>
 <script src="/assets/site.js"></script>
 </body></html>'''
@@ -273,6 +274,7 @@ def page(name, title, desc, body, faqs=()):
         doc = doc.replace('<link rel="stylesheet" href="/assets/site.css">', STORY_VISIT + '\n<link rel="stylesheet" href="/assets/site.css">', 1)
     if 'id="quoteForm"' in doc:
         doc = doc.replace('<script src="/assets/site.js"></script>', '<script src="/assets/site.js"></script>\n<script src="/assets/quote.js"></script>', 1)
+    os.makedirs(os.path.dirname(os.path.join(OUT, name)), exist_ok=True)
     with open(os.path.join(OUT, name + ".html"), "w") as f:
         f.write(enhance(doc))
 
@@ -614,4 +616,8 @@ about = phero("Our Story", "About Woofland", '<span class="ln"><span>Built for</
 </div></section>
 ''' + cta("Come and <span class=\"it\">meet us.</span>", "Book a free trial and assessment, and see why dogs love spending their days with us.")
 page("about-woofland", "About Dog Daycare & Hotel | Woofland | Auckland", "Meet the team behind Auckland's premium dog daycare & dog hotel. Learn how Woofland became North Shore's trusted cage-free dog care facility.", about)
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import more_pages
+more_pages.build(globals())
 print("built")
