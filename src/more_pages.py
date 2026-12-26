@@ -196,7 +196,7 @@ def build(g):
         "dog-daycare-and-boarding-auckland": ("Woofland", "space", "Dogs with a Woofland team member in the daycare space"),
         "dog-care-north-shore": ("Care", "play3", "Happy dogs around a Woofland team member"),
         "dog-boarding-auckland": ("Boarding", "lounge2", "Dogs asleep in the home-like lounge"),
-        "dog-hotel-auckland": ("Hotel", "suite", "Three dogs relaxing in the Alpha Suite"),
+        "dog-hotel-auckland": ("Hotel", "suite-2", "Three dogs relaxing in the Alpha Suite"),
         "dog-transport-auckland": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
         "dog-pick-up-and-drop-off-north-shore": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
         "typical-day-at-dog-daycare": ("Daycare", "play3", "Happy dogs around a Woofland team member"),
@@ -243,14 +243,14 @@ def build(g):
 </div></section>'''
     pricing = dhead("Pricing", 'Prices, <span class="it">plain and simple.</span>', "Every daycare and dog hotel price in one place. New dogs start with a free assessment and trial.",
         cls="pr").replace("</div></section>", f'<div class="row">{btn("Book Free Trial")}<a class="btn line mag" href="#quote">Get a hotel quote <i></i></a></div></div></section>') + day_prices + hotel_prices + g["QUOTE"] + notes + cta()
-    out("booking-pricing", *SEO["/booking-pricing"], pricing.replace('id="pricing" style="padding-top:0"', 'id="pricing" style="padding-top:clamp(2rem,5vw,4rem)"'))
+    out("booking-pricing", *SEO["/booking-pricing"], pricing.replace('id="pricing" style="padding-top:0"', 'id="pricing"'))
 
     # ---------------- LONG WEEKENDS ----------------
     rooms = hotel[hotel.index('<section class="sec" id="rooms">'):]
     rooms = rooms[:rooms.index("</div></section>") + 16]
     def holiday(name, title, lead, when, expect, notes_):
         li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
-        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite.webp", "Three dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
+        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite-2.webp", "Three dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
         body += f'''<section class="gsec"><div class="wrap"><div class="gblocks three"><div><h2>Key details</h2>{li(when)}</div><div><h2>What to expect</h2>{"".join(f"<p>{x}</p>" for x in expect)}</div><div><h2>Booking notes</h2>{li(notes_)}</div></div>
   <div class="note"><b>Holiday transport.</b> {g["TRANSPORT_FEE"]} <a href="/dog-boarding#times">See check-in, pick-up and transport details</a>.</div></div></section>'''
         out(name, *SEO["/" + name], body + rooms.replace('id="rooms"', 'id="rooms" style="padding-top:0"') + cta("Going away? <span class=\"it\">Book early.</span>", "New to Woofland? Start with a free assessment and trial, so your dog knows us before the long weekend."))
@@ -310,9 +310,9 @@ def build(g):
     # ---------------- CONTACT, LOGIN, REGISTRATION, CAREERS, THANK YOU ----------------
     cell = lambda k, h, p: f'<div class="cell"><div class="k">{k}</div><div><h2>{h}</h2><p>{p}</p></div></div>'
     contact = dhead("Contact", 'Talk to <span class="it">us.</span>', "Questions about daycare, a hotel stay or your dog’s first visit? Call, email or come and see us by appointment.") + f'''
-<section class="gsec gtop"><div class="wrap"><div class="feat g2">
+<section class="gsec gtop"><div class="wrap"><div class="feat g2 contact-details">
   {cell("Call", g["PHONE"], "Monday to Friday, 7 am to 7 pm.")}{cell("Email", g["EMAIL"], "Tell us your dog’s name, breed and age, and what you need. It helps us give you a proper answer.")}
-  {cell("Visit", f'<a href="{g["DIRECTIONS"]}">137 Wairau Road, Wairau Valley</a>', "Auckland 0627. Facility tours run on weekends by arrangement, so please book before you come.")}{cell("Opening hours", "Daycare: 7 am to 7 pm", f'{g["HOURS"]}. {g["WEEKEND"]}.')}
+  {cell("Visit", f'<a href="{g["DIRECTIONS"]}">137 Wairau Road, Wairau Valley</a>', "Auckland 0627. Weekend tours are pre-scheduled. Please contact us to check available tour times and book your place.")}{cell("Opening hours", "Daycare: 7 am to 7 pm", f'{g["HOURS"]}. {g["WEEKEND"]}.')}
 </div><div class="row">{btn("Book Free Trial")}<a class="btn line mag" href="{g["GMAPS"]}">See us on Google <i></i></a></div></div></section>'''
     if WIX: contact += CONTACT_FORM
     out("contact-woofland", *SEO["/contact-woofland"], contact + cta())
@@ -334,7 +334,7 @@ def build(g):
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Our <span class="it">positions.</span></h2></div><div class="gintro"><p>These roles are filled at the moment. If you think you’re a good fit for Woofland, we’d still like to hear from you.</p></div></div>
   <ul class="jobs">{jobs}<li class="open"><div><h3>Think you’re a good fit?</h3><p>Please contact us. Tell us a little about yourself and your experience with dogs, and attach your CV if you have one.</p></div><a class="btn dark" href="{mail}">Contact us <i></i></a></li></ul></div></section>
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">What we <span class="it">look for.</span></h2></div><div class="gintro"><p>Email your CV and a short cover letter to <a href="{mail}">careers@woofland.co.nz</a>. Tell us about your experience and why you’d be a great fit.</p></div></div>
-  <div class="feat g3">{cell("Care", "A genuine love for dogs", "And a real commitment to their care and wellbeing, with dogs of every size.")}{cell("Attention", "Calm, watchful handling", "You notice behaviour and comfort, and act early.")}{cell("Teamwork", "Reliable and positive", "Clear communication with the team and with dog owners. Previous dog care experience helps, but it isn’t essential.")}</div>
+  <div class="feat g3 career-qualities">{cell("Care", "A genuine love for dogs", "And a real commitment to their care and wellbeing, with dogs of every size.")}{cell("Attention", "Calm, watchful handling", "You notice behaviour and comfort, and act early.")}{cell("Teamwork", "Reliable and positive", "Clear communication with the team and with dog owners. Previous dog care experience helps, but it isn’t essential.")}</div>
   <div class="note"><b>You’ll need</b> the right to work in New Zealand. Roles that involve transport also need a full driver’s licence and a clean driving record.</div></div></section>'''
     out("careers", "Careers | Woofland Dog Daycare & Hotel", "Looking for a career in dog care? Our current roles are filled, but if you think you're a good fit for our North Shore team, we'd like to hear from you.", careers)
     thanks = dhead("Thank you", 'Thank you for <span class="it">reaching out!</span>', "We’ve received your request and one of our team members will get back to you shortly.") + f'<section class="gsec gtop"><div class="wrap"><div class="row"><a class="btn" href="/">Back to the home page <i></i></a><a class="btn line" href="https://www.instagram.com/wooflandnz/">See the pack on Instagram <i></i></a></div></div></section>'

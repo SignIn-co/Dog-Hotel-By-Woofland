@@ -46,7 +46,7 @@ function drawDays(all) {
   const byDay = Map.groupBy ? Map.groupBy(slots, (s) => s.localStartDate.slice(0, 10)) : slots.reduce((m, s) => { const k = s.localStartDate.slice(0, 10); m.set(k, [...(m.get(k) || []), s]); return m; }, new Map());
   const keys = [...byDay.keys()], shown = all ? keys : keys.slice(0, FIRST);
   const picked = form.elements.day?.value;
-  days.replaceChildren(...shown.map((k) => pill('day', k, 'bday', [el('small', day(k, { weekday: 'long' })), el('b', day(k, { day: 'numeric', month: 'short' })), el('small', byDay.get(k).length === 1 ? '1 time left' : byDay.get(k).length + ' times')])));
+  days.replaceChildren(...shown.map((k) => pill('day', k, 'bday', [el('small', day(k, { weekday: 'long' })), el('b', day(k, { day: 'numeric', month: 'short' })), el('small', byDay.get(k).length === 1 ? '1 slot left' : byDay.get(k).length + ' slots')])));
   const again = picked && days.querySelector(`input[value="${picked}"]`);
   if (again) again.checked = true;
   more.hidden = shown.length === keys.length;
