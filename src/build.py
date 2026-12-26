@@ -355,7 +355,7 @@ STRIP = "".join(f'<figure><img src="{M(k)}" alt="A Woofland dog at daycare" load
 HOME_CTA = cta('Ready to treat your dog to a place <span class="it">they\'ll love?</span>', "Book now and let the fun begin at Woofland, where dogs are dogs.")
 home = f'''
 <div class="loader" id="loader"><div class="in2"><img src="/img/logo.webp" alt=""><b id="lcount">0</b><div class="lbar"><i id="lbar"></i></div></div></div>
-<section class="hero" id="hero" aria-label="Woofland" data-src="/img/hero2.webp,/img/hero2.webp,/img/hero3-3.webp" data-src-m="/img/hero2-p.webp,/img/hero2-p.webp,/img/hero3-p-3.webp" data-land-m="/img/land-m.webp" data-fy="0.5,0.5,0.5">
+<section class="hero" id="hero" aria-label="Woofland" data-src="/img/hero2.webp,/img/hero2.webp,/img/hero3-4.webp" data-src-m="/img/hero2-p.webp,/img/hero2-p.webp,/img/hero3-p-4.webp" data-land-m="/img/land-m.webp" data-fy="0.5,0.5,0.5">
   <div class="hstage">
     <div class="hframe" id="hframe"><div class="hfall" id="hfall"></div><canvas id="gl" aria-hidden="true"></canvas><div class="hshade"></div></div>
     <div class="hill" id="hill" aria-hidden="true"><div class="hsun"></div><div class="hring"></div></div>
@@ -439,7 +439,7 @@ home = f'''
 </section>
 
 <section class="night" aria-label="Overnight care" data-parbox>
-  <div class="bg" data-par="10"><img src="/img/suite-3.webp" alt="Dogs resting in a Woofland hotel room" loading="lazy"></div><div class="stars"></div>
+  <div class="bg" data-par="10"><img src="/img/suite-4.webp" alt="Dogs resting in a Woofland hotel room" loading="lazy"></div><div class="stars"></div>
 {NIGHT}</section>
 
 <section class="sec" id="hotel" aria-label="Dog Hotel rooms"><div class="wrap">
@@ -447,9 +447,9 @@ home = f'''
     <p data-fade>The lower price is for regular daycare dogs. {REGULAR_FULL} <a class="tlink" href="/dog-boarding#quote">Get an instant quote</a></p></div>
   <a class="room" data-room="0" href="/dog-boarding"><span class="n">01</span><h3 class="display">Home-like Lounge <span class="prem">Premium</span></h3><p><b class="rn">Pack Lounge</b> &middot; a caregiver sleeps in the room</p><span class="pr">${LOUNGE_REGULAR}&ndash;${LOUNGE}<small>per night</small></span><span class="inl"><img src="/img/lounge2.webp" alt="Home-like lounge" loading="lazy"></span></a>
   <a class="room" data-room="1" href="/dog-boarding"><span class="n">02</span><h3 class="display">Private Pod</h3><p><b class="rn">Paw Pod</b> &middot; for dogs who rest best alone, with someone in the building all night</p><span class="pr">${POD_REGULAR}&ndash;${POD}<small>per night</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></a>
-  <a class="room" data-room="2" href="/dog-boarding"><span class="n">03</span><h3 class="display">Family Suite</h3><p><b class="rn">Alpha Suite</b> &middot; dogs from one family, or dogs who need more space</p><span class="pr">${SUITE_REGULAR}&ndash;${SUITE}<small>per night</small></span><span class="inl"><img src="/img/suite-3.webp" alt="Family suite" loading="lazy"></span></a>
+  <a class="room" data-room="2" href="/dog-boarding"><span class="n">03</span><h3 class="display">Family Suite</h3><p><b class="rn">Alpha Suite</b> &middot; dogs from one family, or dogs who need more space</p><span class="pr">${SUITE_REGULAR}&ndash;${SUITE}<small>per night</small></span><span class="inl"><img src="/img/suite-4.webp" alt="Family suite" loading="lazy"></span></a>
 </div></section>
-<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite-3.webp" alt=""></div>
+<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite-4.webp" alt=""></div>
 
 <section class="sec" aria-label="Why Woofland" style="padding-top:0"><div class="wrap">
   <div class="svc-head"><div><div class="eyebrow">Why owners trust us</div><h2 class="display h2" style="margin-top:1rem">Trusted by <span class="it">dog owners.</span></h2></div>
@@ -546,7 +546,7 @@ QUOTE = f'''
       <div class="qdates"><div><label for="qIn">Check-in</label><input type="date" id="qIn" name="checkin" required aria-describedby="qError"></div>
         <div><label for="qOut">Check-out</label><input type="date" id="qOut" name="checkout" required aria-describedby="qError"></div></div>
       <p class="qerr" id="qError" role="alert"></p>
-      <fieldset><legend>Room</legend>{q_room("lounge", "lounge2", "Pack Lounge", "a caregiver sleeps in the room", " checked")}{q_room("pod", "pod", "Paw Pod", "their own quiet space")}{q_room("suite", "suite-3", "Alpha Suite", "for dogs from one family")}</fieldset>
+      <fieldset><legend>Room</legend>{q_room("lounge", "lounge2", "Pack Lounge", "a caregiver sleeps in the room", " checked")}{q_room("pod", "pod", "Paw Pod", "their own quiet space")}{q_room("suite", "suite-4", "Alpha Suite", "for dogs from one family")}</fieldset>
       <div class="qtwo"><fieldset><legend>Dogs</legend><div class="qpills">{q_pills("dogs", [("1","1",""),("2","2",""),("3","3","")], "1")}</div></fieldset>
       <fieldset aria-describedby="qRegularHelp"><legend id="qRegularLegend">Is your dog a regular daycare dog?</legend><div class="qpills">{q_pills("regular", [("0","No"," data-none"),("1","Yes"," data-one"),("2","2",""),("3","3","")], "0")}</div></fieldset></div>
       <p class="qhelp" id="qRegularHelp">{REGULAR_FULL} Regular daycare dogs get the lower price shown for each room.</p>
@@ -569,7 +569,7 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
   "A home-like dog hotel where a caregiver sleeps beside the dogs in the lounge, and someone is in the building all night. Clean, secure, fully supervised, and designed for calm sleep and happy days.", "/img/lounge2.webp", "Dogs asleep in the home-like lounge at the Woofland Dog Hotel", "Hotel",
   '<a class="btn line mag" href="#quote">Get a quote <i></i></a>') + f'''
 <section class="night" aria-label="Overnight care" data-parbox style="min-height:76svh">
-  <div class="bg" data-par="10"><img src="/img/suite-3.webp" alt="Dogs resting in a Woofland hotel room" loading="lazy"></div><div class="stars"></div>
+  <div class="bg" data-par="10"><img src="/img/suite-4.webp" alt="Dogs resting in a Woofland hotel room" loading="lazy"></div><div class="stars"></div>
 {NIGHT}</section>
 <section class="sec" id="rooms"><div class="wrap">
   <div class="svc-head"><div><div class="eyebrow">Stay your way</div><h2 class="display h2" style="margin-top:1rem">Three ways to <span class="it">stay.</span></h2></div><p>Different dogs rest differently. We match the room and routine to temperament, social comfort and wellbeing.</p></div>
@@ -582,7 +582,7 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
     <span class="pr">${POD}<small>per night. ${POD_REGULAR} for regular daycare dogs ({REGULAR_SHORT}).</small></span><span class="inl"><img src="/img/pod.webp" alt="Private pod" loading="lazy"></span></div>
   <div class="room" data-room="2"><span class="n">03</span><h3 class="display">Family Suite<small>Alpha Suite &middot; dogs from one family, or dogs who need more space</small></h3>
     <p>Our most spacious and private option, with natural daylight and room for dogs from the same family to stay together. Well suited to longer stays.</p>
-    <span class="pr">${SUITE}<small>per night. ${SUITE_REGULAR} for regular daycare dogs ({REGULAR_SHORT}).</small></span><span class="inl"><img src="/img/suite-3.webp" alt="Family suite" loading="lazy"></span></div>
+    <span class="pr">${SUITE}<small>per night. ${SUITE_REGULAR} for regular daycare dogs ({REGULAR_SHORT}).</small></span><span class="inl"><img src="/img/suite-4.webp" alt="Family suite" loading="lazy"></span></div>
 </div></section>
 {QUOTE}
 <section class="sec" style="padding-top:0" aria-label="Rates and times"><div class="wrap">
@@ -593,7 +593,7 @@ hotel = phero("Dog Hotel", "Dog Hotel &middot; Overnight stays in Auckland", '<s
   <div class="note"><b>Hotel pick-up.</b> {PICKUP}</div>
   <div class="note"><b>Hotel transport.</b> North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville and Westgate: ${HOTEL_ONE_WAY} one way, ${HOTEL_RETURN} return. Huapai, Massey, Silverdale, Ponsonby, Grey Lynn and Auckland CBD: price on request, please <a href="#contact">contact us</a>. {TRANSPORT_FEE}</div>
 </div></section>
-<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite-3.webp" alt=""></div>
+<div class="rfloat" id="rfloat" aria-hidden="true"><img src="/img/lounge2.webp" alt=""><img src="/img/pod.webp" alt=""><img src="/img/suite-4.webp" alt=""></div>
 ''' + faq(HOTEL_FAQ) + cta("Planning a trip? <span class=\"it\">Start here.</span>", "Book a free trial and assessment, and we will help you choose the right room for your dog.")
 page("dog-boarding", "Dog Boarding Auckland | Cage-Free, Overnight Carer | Woofland", f"Cage-free dog boarding in Auckland from ${POD}/night. In the home-style lounge a caregiver sleeps in the room, and someone is in the building all night. Book today.", hotel, HOTEL_FAQ)
 

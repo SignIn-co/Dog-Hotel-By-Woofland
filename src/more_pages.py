@@ -208,7 +208,7 @@ def build(g):
         "dog-daycare-and-boarding-auckland": ("Woofland", "space", "Dogs with a Woofland team member in the daycare space"),
         "dog-care-north-shore": ("Care", "play3", "Happy dogs around a Woofland team member"),
         "dog-boarding-auckland": ("Boarding", "lounge2", "Dogs asleep in the home-like lounge"),
-        "dog-hotel-auckland": ("Hotel", "suite-3", "Two dogs relaxing in the Alpha Suite"),
+        "dog-hotel-auckland": ("Hotel", "suite-4", "Three dogs relaxing in the Alpha Suite"),
         "dog-transport-auckland": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
         "dog-pick-up-and-drop-off-north-shore": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
         "typical-day-at-dog-daycare": ("Daycare", "play3", "Happy dogs around a Woofland team member"),
@@ -262,7 +262,7 @@ def build(g):
     rooms = rooms[:rooms.index("</div></section>") + 16]
     def holiday(name, title, lead, when, expect, notes_):
         li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
-        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite-3.webp", "Two dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
+        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite-4.webp", "Three dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
         body += f'''<section class="gsec"><div class="wrap"><div class="gblocks three"><div><h2>Key details</h2>{li(when)}</div><div><h2>What to expect</h2>{"".join(f"<p>{x}</p>" for x in expect)}</div><div><h2>Booking notes</h2>{li(notes_)}</div></div>
   <div class="note"><b>Holiday transport.</b> {g["TRANSPORT_FEE"]} <a href="/dog-boarding#times">See check-in, pick-up and transport details</a>.</div></div></section>'''
         out(name, *SEO["/" + name], body + rooms.replace('id="rooms"', 'id="rooms" style="padding-top:0"') + cta("Going away? <span class=\"it\">Book early.</span>", "New to Woofland? Start with a free assessment and trial, so your dog knows us before the long weekend."))
