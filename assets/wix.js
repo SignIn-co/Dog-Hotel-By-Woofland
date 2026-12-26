@@ -70,10 +70,11 @@ const MESSAGES = {
   your_dogs_birthday: 'Please enter a date that isn’t in the future.',
   your_dogs_weight: 'Please enter a weight between 0.5 and 120 kg.',
 };
+const hint = (name) => MESSAGES[name.replace(/^dog\d_/, '')];
 function problem(input, form) {
   if (input.type === 'radio') return input.required && !form.elements[input.name].value ? 'Please choose one.' : '';
-  if (input.required && !input.value.trim()) return input.validity.badInput ? MESSAGES[input.name] || 'Please check this.' : 'Please fill this in.';
-  if (!input.checkValidity()) return MESSAGES[input.name] || 'Please check this.';
+  if (input.required && !input.value.trim()) return input.validity.badInput ? hint(input.name) || 'Please check this.' : 'Please fill this in.';
+  if (!input.checkValidity()) return hint(input.name) || 'Please check this.';
   if (input.type === 'tel' && input.value.trim() && !phone(input.value)) return MESSAGES.phone;
   return '';
 }

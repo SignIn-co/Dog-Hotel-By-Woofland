@@ -1,5 +1,5 @@
 /* Free assessment booking, straight into the Wix calendar. Times come from Wix, so what is shown here is what is open. */
-import { wix, track, phone, validation } from './wix.js';
+import { wix, track, phone, validation } from './wix.js?v=9223b114d638';
 const SERVICE = 'e11204b4-4437-475e-beb8-d6bfe69ee846', NAME = 'Dog Assessment & Trial Session';
 const BOOKINGS_APP = '13d21c63-b5ec-5912-8397-c3a5ddb27a97', STAFF = '1cd44cf8-756f-41c3-bd90-3e2ffcaf1155';
 const ZONE = 'Pacific/Auckland', WINDOW = 90, FIRST = 8;
@@ -16,6 +16,42 @@ const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'nu
 const later = (date, n) => { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
 $('f-your_dogs_birthday').max = today();
+
+/* More than one dog: "Yes" opens a form for the second dog, and a third can be added. They all come on the same booking, in the same slot.
+   In Wix the first dog fills the usual boxes; the others are written out in the form's "Second dog" and "Third dog" boxes. */
+const MANY = 'do_you_need_an_assessment_for_more_than_one_dog_if_yes_please_su', EXTRA = [['second', 'second_dog_4c1e'], ['third', 'third_dog_9b27']];
+const others = $('moreDogs'), addRow = $('addDogRow'), addButton = $('addDog');
+const otherDogs = () => (others.hidden ? [] : [...others.children].map((_, i) => {
+  const get = (k) => form.elements[`dog${i + 2}_${k}`].value.trim();
+  const born = get('your_dogs_birthday');
+  return { name: get('name'), box: EXTRA[i][1], text: `${get('name')}, ${get('breed')}. ${get('gender')}. Born ${born && new Intl.DateTimeFormat('en-NZ', { timeZone: 'UTC', dateStyle: 'medium' }).format(asDate(born))}. ${get('your_dogs_weight')} kg. Fully vaccinated: ${get('vaccinated')}. Allergies or health conditions: ${get('health').replace(/\s+/g, ' ') || 'none given'}.` };
+}));
+function showDogs() {
+  const n = others.children.length, yes = form.elements[MANY].value === 'Yes';
+  others.hidden = addRow.hidden = !yes;
+  addButton.hidden = n >= EXTRA.length;
+  $('dogLimit').hidden = n < EXTRA.length;
+  $('bDogsRow').hidden = !yes;
+  $('bDogs').textContent = n + 1;
+}
+function addDog() {
+  const n = others.children.length;
+  others.insertAdjacentHTML('beforeend', $('dogTpl').innerHTML.replaceAll('dogN', 'dog' + (n + 2)).replace('WORD', EXTRA[n][0]));
+  $(`f-dog${n + 2}_your_dogs_birthday`).max = today();
+}
+form.addEventListener('change', (event) => {
+  if (event.target.name !== MANY) return;
+  if (event.target.value === 'Yes' && !others.children.length) addDog();
+  showDogs();
+});
+addButton.addEventListener('click', () => { addDog(); showDogs(); others.lastElementChild.querySelector('input').focus(); });
+others.addEventListener('click', (event) => {
+  if (!event.target.closest('.rmdog')) return;
+  others.lastElementChild.remove();                          // only the last dog has the button, so the numbers always stay in order
+  if (!others.children.length) form.querySelector(`[name="${MANY}"][value="No"]`).checked = true;
+  showDogs();
+  (others.children.length ? addButton : form.querySelector(`[name="${MANY}"][value="No"]`)).focus();
+});
 
 async function open() {
   const list = [];
@@ -79,9 +115,10 @@ async function refresh() {
 function answers() {
   const out = {};
   for (const [name, value] of new FormData(form)) {
-    if (name === 'day' || name === 'time' || !value.trim()) continue;
+    if (name === 'day' || name === 'time' || /^dog\d_/.test(name) || !value.trim()) continue;
     out[name] = name === 'phone' ? phone(value) : name === 'your_dogs_weight' ? Number(value) : value.trim();
   }
+  for (const dog of otherDogs()) out[dog.box] = dog.text;
   return out;
 }
 /* Three steps on Wix's side: create the booking, hold it in a cart, place the free order. If a later step fails, trying again
@@ -130,8 +167,9 @@ form.addEventListener('submit', async (event) => {
     // Google Ads counts, and into "Schedule" for Meta and TikTok. A plain Schedule event never reaches Google.
     track('Purchase', { origin: 'Bookings', id: result.orderId, orderId: result.orderId, bookingId: result.bookingId, revenue: 0, currency: 'NZD',
       contents: [{ id: SERVICE, name: NAME, category: 'Assessment & Trial', price: 0, currency: 'NZD', quantity: 1, productType: 'SERVICE' }] });
-    const dog = form.elements.short_answe_your_dogs_name.value.trim();
-    $('bDoneText').textContent = `We’ll see ${dog} on ${day(chosen.localStartDate, { weekday: 'long', day: 'numeric', month: 'long' })} at ${clock(chosen.localStartDate)}, at 137 Wairau Road, Wairau Valley. A confirmation is on its way to ${form.elements.email.value.trim()}.`;
+    const names = [form.elements.short_answe_your_dogs_name.value.trim(), ...otherDogs().map((d) => d.name)];
+    const dogs = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names.at(-1) : names[0];
+    $('bDoneText').textContent = `We’ll see ${dogs} on ${day(chosen.localStartDate, { weekday: 'long', day: 'numeric', month: 'long' })} at ${clock(chosen.localStartDate)}, at 137 Wairau Road, Wairau Valley. A confirmation is on its way to ${form.elements.email.value.trim()}.`;
     form.hidden = true;
     $('bDone').hidden = false;
     $('bDoneTitle').focus();

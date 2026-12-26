@@ -1,4 +1,4 @@
-import { wix, track, phone, validation } from './wix.js';
+import { wix, track, phone, validation } from './wix.js?v=9223b114d638';
 const FORM = '61663ef0-6029-41b6-85e8-4b44650febc2';
 const form = document.getElementById('contactForm');
 const button = form.querySelector('button[type=submit]'), status = form.querySelector('.fstatus');

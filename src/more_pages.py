@@ -64,6 +64,16 @@ def booking_page(dhead, g):
 <p>During the first 30 minutes of the trial, we may contact you and ask you to return if your dog is extremely anxious, unsettled or not coping well. The assessment or trial may be stopped at any time if your dog shows aggressive or unsafe behaviour, extreme anxiety, or any behaviour that may put your dog, other dogs or our team at risk.</p>
 <p>This booking is for an assessment and trial only and is not a facility tour. Tours are available on weekends by arrangement.</p>
 <p>By booking, you confirm that the information about your dog is accurate and complete, and you understand that Woofland makes the final decision on whether your dog is suitable to continue to a trial and attend daycare or boarding.</p>'''
+    # One more dog on the same booking. booking.js copies this for the second and third dog ("dogN" becomes dog2, dog3).
+    more_dog = f'''<fieldset class="bstep moredog" id="dogN"><legend tabindex="-1">Your WORD dog</legend><div class="fgrid">
+        {field("dogN_name", "Name", 'type="text" autocomplete="off" maxlength="100"')}
+        {field("dogN_breed", "Breed", 'type="text" autocomplete="off" maxlength="100"')}
+        {field("dogN_your_dogs_birthday", "Birthday", 'type="date" min="2000-01-01"', "An estimate is fine.")}
+        {field("dogN_your_dogs_weight", "Weight in kg", 'type="number" inputmode="decimal" min="0.5" max="120" step="0.1"')}
+        {pills("dogN_gender", "Gender", [("Male", "Male"), ("Male, neutered", "Male, neutered"), ("Female", "Female"), ("Female, spayed", "Female, spayed")])}
+        {pills("dogN_vaccinated", "Fully vaccinated?", yes_no)}
+        {field("dogN_health", "Any allergies or health conditions?", 'maxlength="500"', wide=True, area=True, required=False)}
+      </div><button class="tlink rmdog" type="button">Remove this dog</button></fieldset>'''
     return dhead("Free trial", 'Book your <span class="it">free trial.</span>', g["TRIAL"]) + f'''
 <section class="gsec gtop" id="book"><div class="wrap">
   <form class="qgrid bform" id="bookForm" method="post" aria-label="Book a free assessment and trial" novalidate>
@@ -84,13 +94,15 @@ def booking_page(dhead, g):
         {pills("your_dogs_gender", "Gender", [("Male", "Male"), ("Male(Neutered)", "Male, neutered"), ("Female", "Female"), ("Femal(Spayed)", "Female, spayed")])}
         {pills("is_your_dog_fully_vaccinated", "Is your dog fully vaccinated?", yes_no)}
         {field("does_your_dog_have_any_allergies_or_health_conditions_1", "Any allergies or health conditions?", 'maxlength="1000"', wide=True, area=True, required=False)}
-        {pills("do_you_need_an_assessment_for_more_than_one_dog_if_yes_please_su", "Do you need an assessment for more than one dog?", yes_no, False, "If yes, book for your first dog here. We’ll contact you to arrange a time for the others.")}
+        {pills("do_you_need_an_assessment_for_more_than_one_dog_if_yes_please_su", "Do you need an assessment for more than one dog?", yes_no, False, "Choose Yes to add your other dogs here. They’ll share this booking and the same slot.")}
       </div></fieldset>
+      <div id="moreDogs" hidden></div><div class="adddog" id="addDogRow" hidden><button class="tlink" type="button" id="addDog">Add a third dog</button><p class="qhelp" id="dogLimit" hidden>Bringing more than three dogs? Please call <a href="tel:0800147369">0800 147 369</a>.</p></div>
+      <template id="dogTpl">{more_dog}</template>
       <details class="bpolicy"><summary>Assessment and trial policy</summary><div>{policy}</div></details>
     </div>
     <div class="qcard bcardbook" id="bCard"><p class="qk">Your free assessment</p>
       <p class="qtotal bdate" id="bDate">Pick a day</p><p class="qroomname"><b id="bTime">and a time that suits you</b><span>137 Wairau Road, Wairau Valley, Auckland</span></p>
-      <ul><li><span>Assessment</span><b>15 to 30 minutes</b></li><li><span>Trial, if your dog is ready</span><b>around 2 hours</b></li><li><span>Price</span><b>Free</b></li></ul>
+      <ul><li id="bDogsRow" hidden><span>Dogs</span><b id="bDogs"></b></li><li><span>Assessment</span><b>15 to 30 minutes</b></li><li><span>Trial, if your dog is ready</span><b>around 2 hours</b></li><li><span>Price</span><b>Free</b></li></ul>
       <div class="qrow"><button class="btn dark" type="submit">Confirm booking <i></i></button></div>
       <p class="fstatus" id="bStatus" role="alert"></p>
       <p class="qnote">Prefer to talk? Call <a href="tel:0800147369">0800 147 369</a>.</p>
@@ -196,7 +208,7 @@ def build(g):
         "dog-daycare-and-boarding-auckland": ("Woofland", "space", "Dogs with a Woofland team member in the daycare space"),
         "dog-care-north-shore": ("Care", "play3", "Happy dogs around a Woofland team member"),
         "dog-boarding-auckland": ("Boarding", "lounge2", "Dogs asleep in the home-like lounge"),
-        "dog-hotel-auckland": ("Hotel", "suite-2", "Three dogs relaxing in the Alpha Suite"),
+        "dog-hotel-auckland": ("Hotel", "suite-3", "Two dogs relaxing in the Alpha Suite"),
         "dog-transport-auckland": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
         "dog-pick-up-and-drop-off-north-shore": ("Woof Van", "arrive", "A dog arriving at Woofland with their owner"),
         "typical-day-at-dog-daycare": ("Daycare", "play3", "Happy dogs around a Woofland team member"),
@@ -250,7 +262,7 @@ def build(g):
     rooms = rooms[:rooms.index("</div></section>") + 16]
     def holiday(name, title, lead, when, expect, notes_):
         li = lambda xs: "<ul>" + "".join(f"<li>{x}</li>" for x in xs) + "</ul>"
-        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite-2.webp", "Three dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
+        body = phero(title, "Long weekend dog hotel", it(title), lead, "/img/suite-3.webp", "Two dogs relaxing in the Alpha Suite", "Holiday", '<a class="btn line mag" href="/dog-boarding#quote">Get a hotel quote <i></i></a>').replace('class="phero"', 'class="phero guide"', 1)
         body += f'''<section class="gsec"><div class="wrap"><div class="gblocks three"><div><h2>Key details</h2>{li(when)}</div><div><h2>What to expect</h2>{"".join(f"<p>{x}</p>" for x in expect)}</div><div><h2>Booking notes</h2>{li(notes_)}</div></div>
   <div class="note"><b>Holiday transport.</b> {g["TRANSPORT_FEE"]} <a href="/dog-boarding#times">See check-in, pick-up and transport details</a>.</div></div></section>'''
         out(name, *SEO["/" + name], body + rooms.replace('id="rooms"', 'id="rooms" style="padding-top:0"') + cta("Going away? <span class=\"it\">Book early.</span>", "New to Woofland? Start with a free assessment and trial, so your dog knows us before the long weekend."))

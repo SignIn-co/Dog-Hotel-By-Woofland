@@ -954,3 +954,26 @@ html[data-theme=light] .bday span{border-color:#767676}
 .frame.whole { aspect-ratio: 1; }
 .frame.whole img { top: 0; height: 100%; }
 @media (min-width: 901px) { .phero .grid:has(.frame.whole) { align-items: start; } }
+
+/* TVs and small laptops: wide but short. The headline takes one line, so the story's ground line always stays above the words. */
+@media (min-width: 901px) and (max-height: 860px) {
+  html:not(.quick-landing) .hslide[data-s="0"] h1 .ln { display: inline-block; vertical-align: bottom; }
+  html:not(.quick-landing) .hslide[data-s="0"] h1 .ln + .ln { margin-left: .22em; }
+  html:not(.quick-landing) .hstage { --H: 31svh; --gy: 47svh; }
+}
+@media (min-width: 901px) and (max-height: 640px) {
+  html:not(.quick-landing) .hstage { --H: 30svh; --gy: 45svh; --action-bottom: 1.9rem; --action-height: 3.1rem; }
+  html:not(.quick-landing) .hslide[data-s="0"] h1 { font-size: clamp(3.4rem, 12.5svh, 4.6rem); margin: 0 0 .5rem; }
+  html:not(.quick-landing) .hslide[data-s="0"] .lead { font-size: 1.02rem; margin-bottom: .45rem; }
+  html:not(.quick-landing) .hslide[data-s="0"] .proof { margin-bottom: .95rem; }
+}
+
+/* The second and third dog on a trial booking */
+#moreDogs { display: grid; gap: inherit; }
+#bDogsRow[hidden], #moreDogs[hidden], .adddog[hidden], .adddog [hidden] { display: none; }
+.moredog { border-top: 1px solid var(--line); padding-top: 1.8rem; }
+.moredog > legend { float: left; width: 100%; }
+.moredog > .fgrid { clear: both; }
+.moredog .rmdog { margin-top: 1.4rem; }
+.moredog:not(:last-child) .rmdog { display: none; }
+.adddog .qhelp { margin: 0; }
