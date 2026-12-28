@@ -4562,7 +4562,7 @@
 ],
 [
 "note",
-"Last updated: May 2026 · 137 Wairau Road, Wairau Valley, Auckland 0627 · 0800 147 369"
+"Last updated: December 2026 · 137 Wairau Road, Wairau Valley, Auckland 0627 · 0800 147 369"
 ],
 [
 "note",
@@ -4862,7 +4862,7 @@
 [
 "clause",
 "A10",
-"Health, Vaccinations, and Medication",
+"Health, Vaccinations, Medication, and Desexing",
 [
 [
 "h3",
@@ -4883,6 +4883,20 @@
 [
 "p",
 "Any medication required during a stay must be clearly labelled with the dog's name, dosage, and administration instructions. Woofland will make reasonable efforts to administer medication as instructed but cannot guarantee this where impractical or unsafe."
+],
+[
+"h3",
+"A10.3 — Desexing"
+],
+[
+"ul",
+[
+"You must tell us before the first visit if your dog isn't desexed.",
+"We may accept dogs who aren't desexed, at our discretion. We may keep them separate, limit group play or stop their visits.",
+"You must tell us straight away if your dog is in heat or may be pregnant. Dogs in heat can't attend daycare or join group play.",
+"You accept the extra risks of a dog who isn't desexed, including mounting, fighting, escape, mating and pregnancy.",
+"You are responsible for all resulting costs, including vet bills and costs to other owners. To the fullest extent permitted by New Zealand law, you indemnify Woofland against any claims that arise because your dog isn't desexed."
+]
 ]
 ]
 ],
@@ -5700,6 +5714,14 @@
 ],
 [
 "li",
+"You <strong>must tell us before the first visit if your dog isn't desexed</strong>. We may accept them at our discretion, and may keep them separate, limit group play or stop their visits"
+],
+[
+"li",
+"<strong>Dogs in heat can't attend daycare or join group play</strong>. Tell us straight away if your dog is in heat or may be pregnant"
+],
+[
+"li",
 "If extra grooming, hygiene, or parasite treatment is needed during your dog's stay, we'll arrange it — costs are payable by you"
 ],
 [
@@ -5805,6 +5827,10 @@
 [
 "li",
 "You indemnify Woofland against any claims resulting from your dog's behaviour or your failure to disclose known issues"
+],
+[
+"li",
+"If your dog <strong>isn't desexed</strong>, you accept the extra risks, including mounting, fighting, escape, mating and pregnancy. You pay all resulting costs and indemnify Woofland against any claims that arise from it"
 ],
 [
 "li",
