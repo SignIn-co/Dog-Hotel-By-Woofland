@@ -339,6 +339,8 @@ def build(g):
     reg = dhead("Registration", 'Register <span class="it">your dog.</span>', "For dogs who have passed their free assessment and trial. It takes a few minutes.") + f'''
 <section class="gsec gtop"><div class="wrap"><div class="row gformbtn"><a class="btn" href="{form}">Open the registration form <i></i></a></div>
   <iframe class="gform" src="{form}" title="Woofland client registration form" loading="lazy"></iframe></div></section>'''
+    if WIX:                                  # the form itself needs Wix behind it (wix/src/pages/api/dog-registration.ts); the preview copy keeps the plain Wix form
+        with open(os.path.join(HERE, "content", "registration.html"), encoding="utf-8") as f: reg = f.read()
     out("new-dog-registration", *SEO["/new-dog-registration"], reg)
     mail = "mailto:careers@woofland.co.nz?subject=Working%20at%20Woofland"
     jobs = "".join(f'<li><h3>{t}</h3><span>Position filled</span></li>' for t in ("Dog Handler", "In-House Dog Handler", "In-House Dog Daycare Manager", "Canine Transport Specialist"))

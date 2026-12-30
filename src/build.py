@@ -1,5 +1,5 @@
 import re
-import hashlib, html, json, os
+import hashlib, html, json, os, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # Two builds from one source. Normal: the Cloudflare preview, written into this folder and hidden from Google.
 # WOOFLAND_TARGET=wix (run by src/build_wix.py): the pages for the Wix website, with canonical addresses, Wix booking and forms.
@@ -80,12 +80,11 @@ SERVICES = {"/dog-daycare": "Dog Daycare", "/dog-boarding": "Dog Hotel and Board
 # Wix's servers keep a copy of each file by its address, so every file gets a new address (?v=) when its content changes.
 def asset(name):
     return f"/assets/{name}?v=" + hashlib.sha256(open(os.path.join(ROOT, "assets", name), "rb").read()).hexdigest()[:12]
-for name in ("booking.js", "contact.js"):                    # these two load wix.js themselves, so they carry its address too
-    path = os.path.join(ROOT, "assets", name)
-    code = open(path, encoding="utf-8").read()
-    linked = re.sub(r"from '\./wix\.js[^']*'", "from './" + asset("wix.js").rsplit("/", 1)[1] + "'", code)
-    if linked != code:
-        open(path, "w", encoding="utf-8").write(linked)
+# The two forms are written in src/forms/ and packed here, each into ONE file with everything it needs to talk to Wix inside.
+# (On 29 December 2026 a release went out without the shared wix.js, and nobody could book a trial for a day.)
+for name in ("booking.js", "contact.js"):
+    subprocess.run([os.path.join(ROOT, "wix", "node_modules", ".bin", "esbuild"), os.path.join(ROOT, "src", "forms", name), "--bundle", "--format=esm", "--charset=utf8",
+                    "--target=es2020", "--log-level=error", "--outfile=" + os.path.join(ROOT, "assets", name)], check=True)
 STYLES, SITE_JS = asset("site.css"), asset("site.js")
 
 def head(title, desc, path, faqs=()):
@@ -292,6 +291,13 @@ function wooflandReturningVisit() {
 })();
 </script>"""
 
+# If a form's script can't be loaded, say so and give the phone number, instead of leaving people waiting.
+CALL = "<a href=&quot;tel:0800147369&quot;>0800 147 369</a>"
+FORM_DOWN = {
+    "booking": f"document.getElementById('bDays').innerHTML='<p class=&quot;bload&quot;>Online booking isn’t loading right now. Please refresh the page, or call {CALL} and we’ll book your free trial for you.</p>'",
+    "contact": f"document.querySelector('#contactForm .fstatus').innerHTML='This form isn’t loading right now. Please refresh the page, or call {CALL}.'",
+}
+
 def page(name, title, desc, body, faqs=()):
     path = "/" if name == "index" else "/" + name
     doc = head(title, desc, path, faqs) + chrome(path) + "<main>" + body + "</main>" + FOOT
@@ -301,7 +307,10 @@ def page(name, title, desc, body, faqs=()):
         doc = doc.replace(f'<script src="{SITE_JS}"></script>', f'<script src="{SITE_JS}"></script>\n<script src="{asset("quote.js")}"></script>', 1)
     for form, script in (("bookForm", "booking"), ("contactForm", "contact")):
         if f'id="{form}"' in doc:
-            doc = doc.replace(f'<script src="{SITE_JS}"></script>', f'<script src="{SITE_JS}"></script>\n<script type="module" src="{asset(script + ".js")}"></script>', 1)
+            doc = doc.replace(f'<script src="{SITE_JS}"></script>', f'<script src="{SITE_JS}"></script>\n<script type="module" src="{asset(script + ".js")}" onerror="{FORM_DOWN[script]}"></script>', 1)
+    if 'id="reg-form"' in doc:
+        doc = doc.replace("<main>", '<main class="wf-registration">', 1).replace("</head>", f'<link rel="stylesheet" href="{asset("registration.css")}">\n</head>', 1)
+        doc = doc.replace(f'<script src="{SITE_JS}"></script>', f'<script src="{SITE_JS}"></script>\n<script src="{asset("registration.js")}" defer></script>', 1)
     os.makedirs(os.path.dirname(os.path.join(OUT, name)), exist_ok=True)
     with open(os.path.join(OUT, name + ".html"), "w") as f:
         f.write(enhance(doc))

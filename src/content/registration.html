@@ -1,0 +1,101 @@
+  <section class="dhead reg-head"><div class="wrap">
+    <div class="crumb"><a href="/">Woofland</a> / Registration</div>
+    <div class="reg-intro">
+      <div><h1 class="display">Register <span class="it">your dog.</span></h1>
+      <p class="lead">For dogs who have passed their free assessment and trial. Tell us a little about you and your dog.</p></div>
+      <p class="reg-existing">Already registered? <a href="/client-login">Client login <span aria-hidden="true">↗</span></a></p>
+    </div>
+  </div></section>
+  <section class="reg-section"><div class="wrap reg-layout">
+    <aside class="reg-aside">
+      <nav aria-label="Registration progress" class="reg-steps">
+        <button type="button" data-step-nav="0" aria-current="step"><span class="reg-step-number">01</span><span>Your details<small>Service &amp; contact</small></span></button>
+        <button type="button" data-step-nav="1" disabled><span class="reg-step-number">02</span><span>Your dog<small>Profile &amp; identification</small></span></button>
+        <button type="button" data-step-nav="2" disabled><span class="reg-step-number">03</span><span>Health &amp; care<small>Vaccination &amp; medication</small></span></button>
+        <button type="button" data-step-nav="3" disabled><span class="reg-step-number">04</span><span>Review<small>Check &amp; submit</small></span></button>
+      </nav>
+      <div class="reg-help"><strong>Need a hand?</strong><a href="tel:0800147369">0800 147 369</a><a href="mailto:info@woofland.co.nz">info@woofland.co.nz</a><p>Registration is not a confirmed booking. Our team will be in touch to confirm the next steps.</p></div>
+    </aside>
+    <div class="reg-panel" id="reg-panel">
+      <noscript><style>#reg-form,.reg-steps,.reg-mobile-progress{display:none!important}</style><a class="btn" href="https://forms.wix.com/r/7184385906244059142">Open registration form</a></noscript>
+      <div class="reg-mobile-progress" aria-hidden="true"><span id="reg-progress-label">Step 1 of 4</span><div><i id="reg-progress-fill"></i></div></div>
+      <form id="reg-form" novalidate>
+        <div class="reg-step" data-step="0">
+          <div class="reg-title"><h2 class="display" tabindex="-1">Your details</h2><p>Let’s start with the service you need and how we can reach you.</p></div>
+          <fieldset class="reg-fieldset">
+            <legend>Which service are you interested in? <span class="reg-required">*</span></legend>
+            <div class="reg-choices reg-services">
+              <label><input type="radio" name="dropdown_1" required value="Dog daycare "><span>Dog daycare</span></label>
+              <label><input type="radio" name="dropdown_1" required value="Dog boarding"><span>Dog hotel</span></label>
+              <label><input type="radio" name="dropdown_1" required value="Both dogdaycare and boarding"><span>Daycare &amp; hotel</span></label>
+              <label><input type="radio" name="dropdown_1" required value="Other services"><span>Other services</span></label>
+            </div>
+          </fieldset>
+          <label class="reg-check"><input type="checkbox" name="checkbox_1"><span>I’m interested in pick-up and drop-off transport.</span></label>
+          <div class="reg-divider"></div>
+          <div class="reg-grid">
+            <label class="reg-field">First name <span class="reg-required">*</span><input name="firstName_1" required maxlength="100" autocomplete="given-name" placeholder="First name"></label>
+            <label class="reg-field">Last name <span class="reg-required">*</span><input name="lastName_1" required maxlength="100" autocomplete="family-name" placeholder="Last name"></label>
+            <label class="reg-field">Mobile or phone <span class="reg-required">*</span><input name="phone_1" type="tel" required maxlength="50" autocomplete="tel" placeholder="021 123 4567"></label>
+            <label class="reg-field">Email address <span class="reg-required">*</span><input name="email_2" type="email" required maxlength="250" autocomplete="email" placeholder="you@example.com"></label>
+            <label class="reg-field reg-wide">Home address <span class="reg-required">*</span><input name="address_1" required autocomplete="street-address" maxlength="1000" placeholder="Street address, suburb, city"></label>
+          </div>
+          <div class="reg-divider"></div>
+          <h3>Emergency contact</h3><p class="reg-note">Someone we can reach if you’re unavailable.</p>
+          <div class="reg-grid">
+            <label class="reg-field">Full name <span class="reg-required">*</span><input name="text_6" required maxlength="1000" placeholder="Emergency contact name"></label>
+            <label class="reg-field">Phone number <span class="reg-required">*</span><input name="text_7" type="tel" required maxlength="1000" placeholder="021 123 4567"></label>
+          </div>
+        </div>
+        <div class="reg-step" data-step="1" hidden>
+          <div class="reg-title"><h2 class="display" tabindex="-1">Meet your dog</h2><p>Help us get to know your dog and find the right care for them.</p></div>
+          <div class="reg-grid">
+            <label class="reg-field">Dog's name <span class="reg-required">*</span><input name="text_1" required maxlength="1000" placeholder="Dog's name"></label>
+            <label class="reg-field">Breed <span class="reg-required">*</span><input name="text_2" required maxlength="1000" placeholder="Breed or crossbreed"></label>
+            <label class="reg-field">Date of birth <span class="reg-required">*</span><input name="date_2" type="date" required></label>
+            <label class="reg-field">Weight (kg) <span class="reg-required">*</span><input name="text_4" required inputmode="decimal" maxlength="1000" placeholder="e.g. 12.5"></label>
+          </div>
+          <fieldset class="reg-fieldset">
+            <legend>Sex &amp; desexing status <span class="reg-required">*</span></legend>
+            <div class="reg-choices">
+              <label><input type="radio" name="radio_3" required value="Male"><span>Male <small>Intact / not desexed</small></span></label>
+              <label><input type="radio" name="radio_3" required value="Male (Neutered)"><span>Male <small>Neutered</small></span></label>
+              <label><input type="radio" name="radio_3" required value="Female"><span>Female <small>Intact / not desexed</small></span></label>
+              <label><input type="radio" name="radio_3" required value="Female (Spayed)"><span>Female <small>Spayed</small></span></label>
+            </div>
+          </fieldset>
+          <div class="reg-grid">
+            <label class="reg-field">Microchip number <span class="reg-optional">(optional)</span><input name="text_5" inputmode="numeric" maxlength="1000" placeholder="Microchip number"></label>
+            <label class="reg-field">Council registration number <span class="reg-optional">(optional)</span><input name="text_9" maxlength="1000" placeholder="Council registration number"></label>
+          </div>
+        </div>
+        <div class="reg-step" data-step="2" hidden>
+          <div class="reg-title"><h2 class="display" tabindex="-1">Health &amp; care</h2><p>Let us know about your dog’s vaccinations and any medications.</p></div>
+          <fieldset class="reg-fieldset"><legend>Is your dog fully vaccinated? <span class="reg-required">*</span></legend>
+            <div class="reg-choices reg-yesno">
+              <label><input type="radio" name="radio_2" required value="Yes"><span>Yes</span></label>
+              <label><input type="radio" name="radio_2" required value="No"><span>No</span></label>
+            </div>
+          </fieldset>
+          <label class="reg-field reg-upload-field">Vaccination record <span class="reg-optional">(optional)</span>
+            <span class="reg-upload"><span class="reg-upload-icon" aria-hidden="true">↑</span><span><strong id="reg-file-label">Choose an image</strong><small>JPEG, PNG or WebP · up to 10 MB</small></span><input type="file" name="fileUpload_1" accept="image/jpeg,image/png,image/webp"></span>
+          </label>
+          <button class="reg-remove" type="button" id="reg-remove-file" hidden>Remove image</button>
+          <div class="reg-grid">
+            <label class="reg-field reg-wide">Veterinary clinic <span class="reg-optional">(optional)</span><input name="text_10" maxlength="1000" placeholder="Clinic name"></label>
+            <label class="reg-field reg-wide">Medication <span class="reg-optional">(optional)</span><textarea name="text_8" maxlength="1000" rows="4" placeholder="Medication name, dosage and instructions"></textarea></label>
+          </div>
+        </div>
+        <div class="reg-step" data-step="3" hidden>
+          <div class="reg-title"><h2 class="display" tabindex="-1">Review &amp; submit</h2><p>Make sure everything is correct before sending your registration.</p></div>
+          <div id="reg-summary"></div>
+          <p class="reg-note">Our team will review your registration and contact you about the next steps. See our <a href="/privacy-policy">privacy policy</a> and <a href="/terms-conditions">terms and conditions</a>.</p>
+        </div>
+        <div class="reg-trap" aria-hidden="true"><label>Leave blank<input name="company_website" tabindex="-1" autocomplete="off"></label></div>
+        <p class="reg-error" id="reg-error" role="alert" hidden></p>
+        <p class="reg-note" id="reg-fallback" hidden>Need help submitting? <a href="https://forms.wix.com/r/7184385906244059142">Open the original registration form</a> or <a href="tel:0800147369">call Woofland</a>.</p>
+        <div class="reg-actions"><button class="btn line" type="button" id="reg-back" hidden>Back</button><span class="reg-required-note">* Required fields</span><button class="btn mag" type="button" id="reg-next">Continue <i></i></button><button class="btn mag" type="submit" id="reg-submit" hidden>Submit registration <i></i></button></div>
+      </form>
+      <div class="reg-success" id="reg-success" hidden tabindex="-1"><span aria-hidden="true" class="reg-success-icon">✓</span><h2 class="display">You're all set.</h2><p>Thank you for registering your dog. Our team will review your details and be in touch.</p><a class="btn" href="/">Back to Woofland <i></i></a></div>
+    </div>
+  </div></section>

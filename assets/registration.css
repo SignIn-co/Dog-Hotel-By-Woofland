@@ -1,0 +1,75 @@
+/* Scoped to registration page; no changes to global styles. */
+.wf-registration{--reg-border:var(--line);--reg-field-bg:color-mix(in srgb,var(--ink) 68%,var(--coal));--reg-gold:#ffb81c;padding-bottom:clamp(3rem,7vw,6rem)}
+.wf-registration [hidden]{display:none!important}
+.wf-registration .reg-head{padding-bottom:clamp(1.35rem,3vw,2.5rem)}
+.reg-intro{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem}
+.reg-intro h1{margin-bottom:.6rem}
+.reg-intro .lead{max-width:40rem}
+.reg-existing{font-size:.88rem;white-space:nowrap;color:var(--muted);margin:0 0 .25rem}
+.reg-existing a,.reg-note a{color:var(--cream);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.reg-layout{display:grid;grid-template-columns:minmax(190px,255px) minmax(0,1fr);gap:clamp(2rem,5vw,5rem);align-items:start}
+.reg-aside{position:sticky;top:110px;padding-top:.4rem}
+.reg-steps{display:flex;flex-direction:column;gap:.25rem}
+.reg-steps button{display:flex;align-items:center;gap:.9rem;text-align:left;padding:.85rem .65rem;border-radius:12px;min-height:72px;font-size:.99rem;font-weight:600}
+.reg-steps button[aria-current=step]{background:var(--coal);color:var(--cream)}
+.reg-steps button:disabled{cursor:default;color:var(--muted);opacity:.68}
+.reg-step-number{width:38px;height:38px;border:1px solid var(--reg-border);display:grid;place-items:center;border-radius:50%;flex-shrink:0;font-size:.84rem;font-variant-numeric:tabular-nums}
+.reg-steps button[aria-current=step] .reg-step-number,.reg-steps button.reg-done .reg-step-number{background:var(--reg-gold);color:#0a0a0a;border-color:var(--reg-gold)}
+.reg-steps small{display:block;color:var(--muted);font-size:.76rem;font-weight:400;line-height:1.4;margin-top:2px}
+.reg-help{border-top:1px solid var(--line);margin:1.9rem .65rem 0;padding-top:1.4rem;font-size:.85rem;color:var(--muted);line-height:1.6}
+.reg-help strong{display:block;color:var(--cream);margin-bottom:.5rem;font-size:1rem}
+.reg-help a{display:block;overflow-wrap:anywhere}
+.reg-help p{margin:1rem 0 0}
+.reg-panel{background:var(--coal);border:1px solid var(--reg-border);border-radius:24px;padding:clamp(1.35rem,4vw,3.25rem);min-width:0;box-shadow:0 18px 50px rgba(0,0,0,.08)}
+.reg-title{margin-bottom:1.75rem}
+.reg-title h2,.reg-success h2{font-size:clamp(2.3rem,4vw,3.7rem)}
+.reg-title p{margin:.55rem 0 0;color:var(--muted);font-size:.98rem;line-height:1.5}
+.reg-fieldset{border:0;margin:0 0 1.3rem;padding:0;min-width:0}
+.reg-fieldset legend,.reg-field{font-size:.92rem;font-weight:600;margin:0 0 .55rem;color:var(--cream);line-height:1.45}
+.reg-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.reg-choices label{background:var(--reg-field-bg);min-height:56px;border:1px solid var(--reg-border);border-radius:12px;padding:.85rem .95rem;display:flex;align-items:center;gap:.7rem;cursor:pointer;font-size:.93rem;font-weight:600;line-height:1.4}
+.reg-choices label:has(input:checked){border-color:var(--amber);background:color-mix(in srgb,var(--reg-gold) 9%,var(--reg-field-bg))}
+.reg-choices label small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+.reg-choices input,.reg-check input{margin:0;width:18px;height:18px;accent-color:#ffb81c;flex:none;cursor:pointer}
+.reg-check{display:flex;align-items:flex-start;gap:.7rem;font-size:.92rem;font-weight:500;cursor:pointer;line-height:1.45}
+.reg-check input{margin-top:2px}
+.reg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem 1.1rem;margin-bottom:1.3rem}
+.reg-wide{grid-column:1/-1}
+.reg-field{display:block;min-width:0;margin:0}
+.reg-required{color:var(--amber)}
+.reg-optional{font-weight:400;color:var(--muted);font-size:.8rem}
+.reg-field input:not([type=file]),.reg-field textarea{font:inherit;font-weight:400;font-size:1rem;border:1px solid var(--reg-border);background:var(--reg-field-bg);color:var(--cream);border-radius:10px;display:block;width:100%;min-width:0;padding:.78rem .9rem;margin-top:.45rem;min-height:48px;outline:none;transition:border-color .18s;box-shadow:none}
+.reg-field textarea{min-height:112px;resize:vertical}
+.reg-field input:focus,.reg-field textarea:focus{border-color:var(--amber);outline:1px solid var(--amber);outline-offset:0}
+.reg-field input::placeholder,.reg-field textarea::placeholder{color:var(--muted);opacity:.65}
+.reg-field input[aria-invalid=true],.reg-field textarea[aria-invalid=true]{border-color:#e57971}
+.reg-divider{height:1px;background:var(--line);margin:1.55rem 0}
+.reg-step h3{margin:0 0 .25rem;font-size:1.08rem;font-weight:600}
+.reg-note{color:var(--muted);font-size:.88rem;line-height:1.5;margin:.25rem 0 1rem}
+.reg-upload{margin:.55rem 0 1rem;display:flex;gap:.85rem;align-items:center;position:relative;padding:1.15rem;border:1px dashed var(--reg-border);border-radius:12px;background:var(--reg-field-bg);cursor:pointer;overflow:hidden}
+.reg-upload:focus-within{outline:2px solid var(--amber)}
+.reg-upload-icon{width:42px;height:42px;flex:none;display:grid;place-items:center;background:var(--char);color:var(--cream);border-radius:50%;font-size:1.35rem}
+.reg-upload small{display:block;color:var(--muted);font-size:.77rem;font-weight:400}
+.reg-upload strong{display:block;overflow-wrap:anywhere;font-size:.91rem}
+.reg-upload input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.reg-remove{color:var(--muted);font-size:.85rem;text-decoration:underline;margin:-.5rem 0 1rem}
+.reg-actions{display:flex;align-items:center;gap:.8rem;justify-content:flex-end;border-top:1px solid var(--line);padding-top:1.5rem;margin-top:1.75rem}
+.reg-actions .btn{justify-content:center;min-height:48px}
+.reg-required-note{font-size:.75rem;color:var(--muted);margin-right:auto}
+.reg-actions button:disabled{opacity:.6;cursor:wait}
+.reg-mobile-progress{display:none}
+.reg-trap{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+.reg-error{border:1px solid #ce6e65;padding:.8rem 1rem;border-radius:10px;color:var(--cream);background:color-mix(in srgb,#d85f53 12%,var(--coal));font-size:.9rem}
+.reg-summary-group{border:1px solid var(--line);border-radius:14px;padding:1.15rem;margin:0 0 1rem}
+.reg-summary-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.reg-summary-head h3{margin:0}
+.reg-summary-head button{font-size:.87rem;color:var(--amber);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.reg-summary-group dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem;margin:0}
+.reg-summary-group dt{color:var(--muted);font-size:.77rem}
+.reg-summary-group dd{margin:0;font-size:.92rem;overflow-wrap:anywhere}
+.reg-success{text-align:center;padding:3rem 0}
+.reg-success-icon{border:1px solid var(--line);background:var(--reg-gold);color:#0a0a0a;font-size:2rem;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;margin:0 auto 1.4rem}
+.reg-success p{color:var(--muted);margin:.8rem auto 1.6rem;max-width:31rem}
+@media(max-width:900px){.reg-layout{grid-template-columns:minmax(0,1fr);gap:1rem}.reg-aside{position:static;padding:0}.reg-steps{flex-direction:row;justify-content:space-between;gap:.4rem}.reg-steps button{min-height:unset;flex:1;padding:.55rem .35rem;gap:.4rem;font-size:.85rem;flex-direction:column;align-items:center;text-align:center}.reg-steps small{display:none}.reg-step-number{width:31px;height:31px}.reg-help{display:none}.reg-existing{margin:.6rem 0 0}.reg-intro{display:block}.reg-panel{border-radius:18px}}
+@media(max-width:550px){.reg-intro .lead{font-size:1rem}.reg-layout{gap:.85rem}.reg-panel{padding:1.1rem 1rem}.reg-steps button{font-size:.74rem;line-height:1.2}.reg-grid{grid-template-columns:1fr;gap:.85rem}.reg-wide{grid-column:auto}.reg-choices{gap:.45rem}.reg-choices label{padding:.65rem .55rem;font-size:.83rem;gap:.42rem;min-height:56px}.reg-choices label small{font-size:.73rem}.reg-title{margin-bottom:1.3rem}.reg-actions{flex-wrap:wrap;gap:.6rem}.reg-required-note{order:-1;width:100%;margin:0}.reg-actions .btn{flex:1;min-width:0}.reg-summary-group dl{grid-template-columns:1fr}.reg-head.dhead{padding-bottom:1.2rem}.wf-registration{padding-bottom:2.6rem}}
+.reg-panel{scroll-margin-top:100px}
