@@ -1,3 +1,39 @@
+// src/forms/dob.js
+var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "June", "July", "Aug", "Sept", "Oct", "Nov", "Dec"];
+var now = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Pacific/Auckland", year: "numeric", month: "2-digit", day: "2-digit" }).format(/* @__PURE__ */ new Date()).split("-").map(Number);
+var two = (n) => String(n).padStart(2, "0");
+function fill(select, options) {
+  const kept = select.value;
+  select.length = 1;
+  for (const [value, text] of options) select.add(new Option(text, value));
+  select.value = options.some(([value]) => String(value) === kept) ? kept : "";
+}
+function birthdays(root) {
+  for (const box of root.querySelectorAll("[data-dob]")) {
+    if (box.dataset.ready) continue;
+    box.dataset.ready = "yes";
+    const [day2, month, year] = box.querySelectorAll("select"), date = box.querySelector("input[type=hidden]");
+    const [thisYear, thisMonth, thisDay] = now();
+    const update = () => {
+      const y = Number(year.value), recent = y === thisYear;
+      fill(month, MONTHS.slice(0, recent ? thisMonth : 12).map((name, i) => [i + 1, name]));
+      const m = Number(month.value);
+      const last = recent && m === thisMonth ? thisDay : m ? new Date(Date.UTC(y || 2024, m, 0)).getUTCDate() : 31;
+      fill(day2, Array.from({ length: last }, (_, i) => [i + 1, i + 1]));
+      const value = y && m && day2.value ? `${y}-${two(m)}-${two(day2.value)}` : "";
+      if (value === date.value) return;
+      date.value = value;
+      date.dispatchEvent(new Event("change", { bubbles: true }));
+    };
+    fill(year, Array.from({ length: 26 }, (_, i) => [thisYear - i, thisYear - i]));
+    box.addEventListener("change", (event) => {
+      if (event.target !== date) update();
+    });
+    update();
+  }
+}
+var gap = (date) => [...date.closest("[data-dob]").querySelectorAll("select")].find((s) => !s.value) || date.closest("[data-dob]").querySelector("select");
+
 // src/forms/wix.js
 var CLIENT = "4da7e192-c2f5-4c0c-a4c5-487e1fbfe428";
 var API = "https://www.wixapis.com";
@@ -73,11 +109,12 @@ function phone(value) {
 var MESSAGES = {
   email: "Please enter an email address like name@example.com.",
   phone: "Please enter a phone number we can reach you on.",
-  your_dogs_birthday: "Please enter a date that isn’t in the future.",
+  your_dogs_birthday: "Please choose the day, month and year.",
   your_dogs_weight: "Please enter a weight between 0.5 and 120 kg."
 };
 var hint = (name) => MESSAGES[name.replace(/^dog\d_/, "")];
 function problem(input, form2) {
+  if (input.type === "hidden") return input.value ? "" : hint(input.name);
   if (input.type === "radio") return input.required && !form2.elements[input.name].value ? "Please choose one." : "";
   if (input.required && !input.value.trim()) return input.validity.badInput ? hint(input.name) || "Please check this." : "Please fill this in.";
   if (!input.checkValidity()) return hint(input.name) || "Please check this.";
@@ -88,8 +125,10 @@ function show(input, text) {
   const box = document.getElementById("f-" + input.name + "-err");
   if (box) box.textContent = text;
   if (input.type === "radio") document.getElementById("f-" + input.name)?.toggleAttribute("data-bad", !!text);
-  else if (text) input.setAttribute("aria-invalid", "true");
-  else input.removeAttribute("aria-invalid");
+  else for (const el2 of input.type === "hidden" ? input.closest("[data-dob]").querySelectorAll("select") : [input]) {
+    if (text && !(input.type === "hidden" && el2.value)) el2.setAttribute("aria-invalid", "true");
+    else el2.removeAttribute("aria-invalid");
+  }
 }
 function validation(form2) {
   const seen = () => [...form2.querySelectorAll("input[name],textarea[name]")].filter((el2) => !el2.closest("[hidden]") && document.getElementById("f-" + el2.name + "-err"));
@@ -113,6 +152,7 @@ function validation(form2) {
       show(el2, text);
       if (text && !first) first = el2;
     }
+    if (first?.type === "hidden") first = gap(first);
     first?.focus();
     first?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     return !first;
@@ -150,7 +190,7 @@ var later = (date, n) => {
   d.setUTCDate(d.getUTCDate() + n);
   return d.toISOString().slice(0, 10);
 };
-$("f-your_dogs_birthday").max = today();
+birthdays(form);
 var MANY = "do_you_need_an_assessment_for_more_than_one_dog_if_yes_please_su";
 var EXTRA = [["second", "second_dog_4c1e"], ["third", "third_dog_9b27"]];
 var others = $("moreDogs");
@@ -172,7 +212,7 @@ function showDogs() {
 function addDog() {
   const n = others.children.length;
   others.insertAdjacentHTML("beforeend", $("dogTpl").innerHTML.replaceAll("dogN", "dog" + (n + 2)).replace("WORD", EXTRA[n][0]));
-  $(`f-dog${n + 2}_your_dogs_birthday`).max = today();
+  birthdays(others);
 }
 form.addEventListener("change", (event) => {
   if (event.target.name !== MANY) return;

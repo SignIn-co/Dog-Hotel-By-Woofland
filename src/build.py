@@ -59,7 +59,7 @@ def btn(label, href=BOOK, cls=""):
 def schema(path, title, desc, faqs):
     graph = [{"@type": ["LocalBusiness", "PetService"], "@id": LIVE + "/#business", "name": "Woofland Dog Daycare & Hotel", "url": LIVE + "/",
         "description": "Vet-founded, cage-free dog daycare and home-like dog hotel on Auckland's North Shore. Weekends and public holidays are by appointment.",
-        "telephone": "+64 800 147 369", "email": "info@woofland.co.nz", "priceRange": f"${PACK_20}-${SUITE}", "image": SITE + "/img/share.jpg", "logo": SITE + "/img/logo.webp",
+        "telephone": "+64 800 147 369", "email": "info@woofland.co.nz", "priceRange": f"${PACK_20}-${SUITE}", "image": SITE + "/img/share.jpg", "logo": SITE + "/img/logo2.webp",
         "address": {"@type": "PostalAddress", "streetAddress": "137 Wairau Road", "addressLocality": "Wairau Valley", "addressRegion": "Auckland", "postalCode": "0627", "addressCountry": "NZ"},
         "geo": {"@type": "GeoCoordinates", "latitude": -36.7747, "longitude": 174.7381},
         "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "07:00", "closes": "19:00"},
@@ -82,8 +82,8 @@ def asset(name):
     return f"/assets/{name}?v=" + hashlib.sha256(open(os.path.join(ROOT, "assets", name), "rb").read()).hexdigest()[:12]
 # The two forms are written in src/forms/ and packed here, each into ONE file with everything it needs to talk to Wix inside.
 # (On 29 December 2026 a release went out without the shared wix.js, and nobody could book a trial for a day.)
-for name in ("booking.js", "contact.js"):
-    subprocess.run([os.path.join(ROOT, "wix", "node_modules", ".bin", "esbuild"), os.path.join(ROOT, "src", "forms", name), "--bundle", "--format=esm", "--charset=utf8",
+for name, kind in (("booking.js", "esm"), ("contact.js", "esm"), ("registration.js", "iife")):
+    subprocess.run([os.path.join(ROOT, "wix", "node_modules", ".bin", "esbuild"), os.path.join(ROOT, "src", "forms", name), "--bundle", "--format=" + kind, "--charset=utf8",
                     "--target=es2020", "--log-level=error", "--outfile=" + os.path.join(ROOT, "assets", name)], check=True)
 STYLES, SITE_JS = asset("site.css"), asset("site.js")
 
@@ -111,7 +111,7 @@ def head(title, desc, path, faqs=()):
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
 <meta name="twitter:image" content="{SITE}/img/share.jpg">
-<link rel="icon" type="image/webp" href="/img/logo.webp">
+<link rel="icon" type="image/webp" href="/img/logo2.webp">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/bebas-neue.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/dm-sans.woff2" crossorigin>
 <link rel="stylesheet" href="{STYLES}">
@@ -126,7 +126,7 @@ def main_action(path):
 def chrome(path):
     links = "".join(f'<a href="{h}"{" class=\"cur-page\"" if h == path else ""}>{t}</a>' for h, t in NAV)
     return f'''<header class="nav" id="nav">
-  <a class="brand" href="/" aria-label="Woofland home"><img src="/img/logo.webp" alt="" width="48" height="38"><span>Woofland</span></a>
+  <a class="brand" href="/" aria-label="Woofland home"><img src="/img/logo2-dark.webp" alt="" width="48" height="38"><span>Woofland</span></a>
   <nav class="navpill" aria-label="Main"><span class="blob"></span>{links}<a href="/contact-woofland">Contact</a></nav>
   <div class="right"><button class="tgl" id="tgl" aria-label="Switch between dark and light" title="Dark / light"><i></i></button><a class="login" href="{LOGIN}">Client Login</a>{btn("Book Free Trial")}
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i></button></div>
@@ -178,7 +178,7 @@ FOOT = f'''<footer class="foot">
       </div>
     </section>
     <div class="top">
-      <div class="brandf"><img src="/img/logo.webp" alt="Woofland"><p>Where dogs are dogs.</p>
+      <div class="brandf"><img src="/img/logo2-dark.webp" alt="Woofland"><p>Where dogs are dogs.</p>
         <ul><li>Dog Daycare &amp; Hotel</li><li>North Shore, Auckland</li></ul></div>
       <div><h3 class="fh">Services</h3><ul><li><a href="/dog-daycare">Dog Daycare</a></li><li><a href="/dog-boarding">Dog Hotel</a></li><li><a href="/dog-farm-adventure-auckland">Farm Adventure</a></li><li><a href="/dog-osteopathy-mobility-support">Osteopathy &amp; Mobility</a></li><li><a href="/dog-daycare#transport">Woof Van transport</a></li></ul></div>
       <div><h3 class="fh">Woofland</h3><ul><li><a href="/about-woofland">Our story</a></li><li><a href="/booking-pricing">Pricing</a></li><li><a href="/booking-pricing#quote">Hotel quote</a></li><li><a href="/blog">Blog</a></li><li><a href="/careers">Careers</a></li><li><a href="{LOGIN}">Client login</a></li><li><a href="{GMAPS}">Google reviews</a></li><li><a href="https://www.instagram.com/wooflandnz/">Instagram @wooflandnz</a><a href="https://www.facebook.com/profile.php?id=61555391795050">Facebook</a><a href="https://www.tiktok.com/@wooflandnz">TikTok</a><a href="https://www.youtube.com/@Woofland-dogdaycare">YouTube</a><a href="https://nz.linkedin.com/company/woofland">LinkedIn</a></li></ul></div>
@@ -363,7 +363,7 @@ STRIP = "".join(f'<figure><img src="{M(k)}" alt="A Woofland dog at daycare" load
 
 HOME_CTA = cta('Ready to treat your dog to a place <span class="it">they\'ll love?</span>', "Book now and let the fun begin at Woofland, where dogs are dogs.")
 home = f'''
-<div class="loader" id="loader"><div class="in2"><img src="/img/logo.webp" alt=""><b id="lcount">0</b><div class="lbar"><i id="lbar"></i></div></div></div>
+<div class="loader" id="loader"><div class="in2"><img src="/img/logo2-dark.webp" alt=""><b id="lcount">0</b><div class="lbar"><i id="lbar"></i></div></div></div>
 <section class="hero" id="hero" aria-label="Woofland" data-src="/img/hero2.webp,/img/hero2.webp,/img/hero3-4.webp" data-src-m="/img/hero2-p.webp,/img/hero2-p.webp,/img/hero3-p-4.webp" data-land-m="/img/land-m.webp" data-fy="0.5,0.5,0.5">
   <div class="hstage">
     <div class="hframe" id="hframe"><div class="hfall" id="hfall"></div><canvas id="gl" aria-hidden="true"></canvas><div class="hshade"></div></div>

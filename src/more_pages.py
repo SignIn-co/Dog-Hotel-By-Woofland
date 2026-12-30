@@ -39,6 +39,12 @@ def field(name, label, attrs="", hint="", wide=False, area=False, required=True)
     tag = f'<textarea id="{fid}" name="{name}" rows="4" aria-describedby="{desc}"{" required" if required else ""} {attrs}></textarea>' if area else f'<input id="{fid}" name="{name}" aria-describedby="{desc}"{" required" if required else ""} {attrs}>'
     return f'<div class="fld{" wide" if wide else ""}"><label for="{fid}">{label}{opt}</label>{tag}' + (f'<p class="qhelp" id="{fid}-hint">{hint}</p>' if hint else "") + FORM_ERR.format(fid) + "</div>"
 
+def birthday(name, label="Birthday", hint="An estimate is fine."):
+    """Day, month and year lists (filled by src/forms/dob.js), so only a real date up to today can be chosen."""
+    fid = "f-" + name
+    lists = "".join(f'<select aria-label="{label}: {part.lower()}" aria-describedby="{fid}-err"><option value="">{part}</option></select>' for part in ("Day", "Month", "Year"))
+    return f'<div class="fld" role="group" aria-labelledby="{fid}-label"><span class="flabel" id="{fid}-label">{label}</span><div class="dob" data-dob>{lists}<input type="hidden" id="{fid}" name="{name}"></div><p class="qhelp">{hint}</p>' + FORM_ERR.format(fid) + "</div>"
+
 def pills(name, legend, options, required=True, hint=""):
     fid = "f-" + name
     opt = "" if required else ' <small>(optional)</small>'
@@ -68,7 +74,7 @@ def booking_page(dhead, g):
     more_dog = f'''<fieldset class="bstep moredog" id="dogN"><legend tabindex="-1">Your WORD dog</legend><div class="fgrid">
         {field("dogN_name", "Name", 'type="text" autocomplete="off" maxlength="100"')}
         {field("dogN_breed", "Breed", 'type="text" autocomplete="off" maxlength="100"')}
-        {field("dogN_your_dogs_birthday", "Birthday", 'type="date" min="2000-01-01"', "An estimate is fine.")}
+        {birthday("dogN_your_dogs_birthday")}
         {field("dogN_your_dogs_weight", "Weight in kg", 'type="number" inputmode="decimal" min="0.5" max="120" step="0.1"')}
         {pills("dogN_gender", "Gender", [("Male", "Male"), ("Male, neutered", "Male, neutered"), ("Female", "Female"), ("Female, spayed", "Female, spayed")])}
         {pills("dogN_vaccinated", "Fully vaccinated?", yes_no)}
@@ -89,7 +95,7 @@ def booking_page(dhead, g):
       <fieldset class="bstep"><legend>About your dog</legend><div class="fgrid">
         {field("short_answe_your_dogs_name", "Your dog’s name", 'type="text" autocomplete="off" maxlength="100"')}
         {field("your_dogs_breed", "Breed", 'type="text" autocomplete="off" maxlength="100"')}
-        {field("your_dogs_birthday", "Birthday", 'type="date" min="2000-01-01"', "An estimate is fine.")}
+        {birthday("your_dogs_birthday")}
         {field("your_dogs_weight", "Weight in kg", 'type="number" inputmode="decimal" min="0.5" max="120" step="0.1"')}
         {pills("your_dogs_gender", "Gender", [("Male", "Male"), ("Male(Neutered)", "Male, neutered"), ("Female", "Female"), ("Femal(Spayed)", "Female, spayed")])}
         {pills("is_your_dog_fully_vaccinated", "Is your dog fully vaccinated?", yes_no)}

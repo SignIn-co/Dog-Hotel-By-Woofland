@@ -52,7 +52,7 @@
           <div class="reg-grid">
             <label class="reg-field">Dog's name <span class="reg-required">*</span><input name="text_1" required maxlength="1000" placeholder="Dog's name"></label>
             <label class="reg-field">Breed <span class="reg-required">*</span><input name="text_2" required maxlength="1000" placeholder="Breed or crossbreed"></label>
-            <label class="reg-field">Date of birth <span class="reg-required">*</span><input name="date_2" type="date" required></label>
+            <div class="reg-field" role="group" aria-labelledby="reg-dob"><span id="reg-dob">Date of birth <span class="reg-required">*</span></span><div class="dob" data-dob><select aria-label="Birth day"><option value="">Day</option></select><select aria-label="Birth month"><option value="">Month</option></select><select aria-label="Birth year"><option value="">Year</option></select><input type="hidden" name="date_2"></div></div>
             <label class="reg-field">Weight (kg) <span class="reg-required">*</span><input name="text_4" required inputmode="decimal" maxlength="1000" placeholder="e.g. 12.5"></label>
           </div>
           <fieldset class="reg-fieldset">

@@ -1,3 +1,6 @@
+// src/forms/dob.js
+var gap = (date) => [...date.closest("[data-dob]").querySelectorAll("select")].find((s) => !s.value) || date.closest("[data-dob]").querySelector("select");
+
 // src/forms/wix.js
 var CLIENT = "4da7e192-c2f5-4c0c-a4c5-487e1fbfe428";
 var API = "https://www.wixapis.com";
@@ -73,11 +76,12 @@ function phone(value) {
 var MESSAGES = {
   email: "Please enter an email address like name@example.com.",
   phone: "Please enter a phone number we can reach you on.",
-  your_dogs_birthday: "Please enter a date that isn’t in the future.",
+  your_dogs_birthday: "Please choose the day, month and year.",
   your_dogs_weight: "Please enter a weight between 0.5 and 120 kg."
 };
 var hint = (name) => MESSAGES[name.replace(/^dog\d_/, "")];
 function problem(input, form2) {
+  if (input.type === "hidden") return input.value ? "" : hint(input.name);
   if (input.type === "radio") return input.required && !form2.elements[input.name].value ? "Please choose one." : "";
   if (input.required && !input.value.trim()) return input.validity.badInput ? hint(input.name) || "Please check this." : "Please fill this in.";
   if (!input.checkValidity()) return hint(input.name) || "Please check this.";
@@ -88,8 +92,10 @@ function show(input, text) {
   const box = document.getElementById("f-" + input.name + "-err");
   if (box) box.textContent = text;
   if (input.type === "radio") document.getElementById("f-" + input.name)?.toggleAttribute("data-bad", !!text);
-  else if (text) input.setAttribute("aria-invalid", "true");
-  else input.removeAttribute("aria-invalid");
+  else for (const el of input.type === "hidden" ? input.closest("[data-dob]").querySelectorAll("select") : [input]) {
+    if (text && !(input.type === "hidden" && el.value)) el.setAttribute("aria-invalid", "true");
+    else el.removeAttribute("aria-invalid");
+  }
 }
 function validation(form2) {
   const seen = () => [...form2.querySelectorAll("input[name],textarea[name]")].filter((el) => !el.closest("[hidden]") && document.getElementById("f-" + el.name + "-err"));
@@ -113,6 +119,7 @@ function validation(form2) {
       show(el, text);
       if (text && !first) first = el;
     }
+    if (first?.type === "hidden") first = gap(first);
     first?.focus();
     first?.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
     return !first;

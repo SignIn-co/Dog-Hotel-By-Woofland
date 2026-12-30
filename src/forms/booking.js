@@ -1,5 +1,6 @@
 /* Free assessment booking, straight into the Wix calendar. Times come from Wix, so what is shown here is what is open. */
 import { wix, track, phone, validation } from './wix.js';
+import { birthdays } from './dob.js';
 const SERVICE = 'e11204b4-4437-475e-beb8-d6bfe69ee846', NAME = 'Dog Assessment & Trial Session';
 const BOOKINGS_APP = '13d21c63-b5ec-5912-8397-c3a5ddb27a97', STAFF = '1cd44cf8-756f-41c3-bd90-3e2ffcaf1155';
 const ZONE = 'Pacific/Auckland', WINDOW = 90, FIRST = 8;
@@ -15,7 +16,7 @@ const clock = (local) => { const [h, m] = local.slice(11, 16).split(':').map(Num
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: ZONE, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const later = (date, n) => { const d = new Date(date + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 
-$('f-your_dogs_birthday').max = today();
+birthdays(form);
 
 /* More than one dog: "Yes" opens a form for the second dog, and a third can be added. They all come on the same booking, in the same slot.
    In Wix the first dog fills the usual boxes; the others are written out in the form's "Second dog" and "Third dog" boxes. */
@@ -37,7 +38,7 @@ function showDogs() {
 function addDog() {
   const n = others.children.length;
   others.insertAdjacentHTML('beforeend', $('dogTpl').innerHTML.replaceAll('dogN', 'dog' + (n + 2)).replace('WORD', EXTRA[n][0]));
-  $(`f-dog${n + 2}_your_dogs_birthday`).max = today();
+  birthdays(others);
 }
 form.addEventListener('change', (event) => {
   if (event.target.name !== MANY) return;

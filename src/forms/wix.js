@@ -1,5 +1,6 @@
 /* Talks to Woofland's Wix account from the visitor's browser: open times, bookings, contact form, analytics.
    The client id is public by design. It only lets a visitor do what any visitor of the website can do. */
+import { gap } from './dob.js';
 const CLIENT = '4da7e192-c2f5-4c0c-a4c5-487e1fbfe428';
 const API = 'https://www.wixapis.com';
 const KEY = 'wix-visitor-' + CLIENT;
@@ -67,11 +68,12 @@ export function phone(value) {
 const MESSAGES = {
   email: 'Please enter an email address like name@example.com.',
   phone: 'Please enter a phone number we can reach you on.',
-  your_dogs_birthday: 'Please enter a date that isn’t in the future.',
+  your_dogs_birthday: 'Please choose the day, month and year.',
   your_dogs_weight: 'Please enter a weight between 0.5 and 120 kg.',
 };
 const hint = (name) => MESSAGES[name.replace(/^dog\d_/, '')];
 function problem(input, form) {
+  if (input.type === 'hidden') return input.value ? '' : hint(input.name);          // a birthday, made of three lists
   if (input.type === 'radio') return input.required && !form.elements[input.name].value ? 'Please choose one.' : '';
   if (input.required && !input.value.trim()) return input.validity.badInput ? hint(input.name) || 'Please check this.' : 'Please fill this in.';
   if (!input.checkValidity()) return hint(input.name) || 'Please check this.';
@@ -82,8 +84,10 @@ function show(input, text) {
   const box = document.getElementById('f-' + input.name + '-err');
   if (box) box.textContent = text;
   if (input.type === 'radio') document.getElementById('f-' + input.name)?.toggleAttribute('data-bad', !!text);
-  else if (text) input.setAttribute('aria-invalid', 'true');
-  else input.removeAttribute('aria-invalid');
+  else for (const el of input.type === 'hidden' ? input.closest('[data-dob]').querySelectorAll('select') : [input]) {
+    if (text && !(input.type === 'hidden' && el.value)) el.setAttribute('aria-invalid', 'true');
+    else el.removeAttribute('aria-invalid');
+  }
 }
 /* Errors appear when a box is left or the form is sent, and clear as soon as they are fixed. */
 export function validation(form) {
@@ -102,6 +106,7 @@ export function validation(form) {
       show(el, text);
       if (text && !first) first = el;
     }
+    if (first?.type === 'hidden') first = gap(first);
     first?.focus();
     first?.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     return !first;

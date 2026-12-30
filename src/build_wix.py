@@ -41,6 +41,7 @@ json.dump(routes, open(os.path.join(GEN, "routes.json"), "w"), indent=1)
 
 pub = os.path.join(WIX, "public")
 for d in ("img", "assets"): shutil.copytree(os.path.join(ROOT, d), os.path.join(pub, d))
+for f in ("corridor", "d5", "d8nb", "daycare2", "hero1", "hero1-m", "lounge"): os.remove(os.path.join(pub, "img", f + ".webp"))      # no page uses these; check-release.mjs would stop the build if one did
 os.makedirs(os.path.join(pub, "media"))
 for a, b in MEDIA.items(): shutil.copy(os.path.join(ROOT, "media", a), os.path.join(pub, "media", b))
 with open(os.path.join(pub, "_headers"), "w") as f:          # photos and fonts rarely change, so browsers may keep them
