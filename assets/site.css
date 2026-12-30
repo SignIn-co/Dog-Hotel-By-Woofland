@@ -1000,9 +1000,14 @@ html[data-theme=light] .dob select option { background: #fff; color: #0a0a0a; }
 .brand img { height: 44px; }
 html[data-theme=light] .brand img { content: url(/img/logo2.webp); }
 
-/* Returning visitors on computers: the words sit in the middle of the space under the menu, not at the very bottom. */
+/* Returning visitors on computers: the words sit in the middle of the space under the menu.
+   The two buttons stay at the bottom, on one line with "Experience the Story". */
 @media (min-width: 901px) {
-  .quick-landing .hstage { justify-content: center; padding-top: 6.4rem; padding-bottom: calc(var(--action-bottom) + 5vh); }
+  .quick-landing .hstage { padding-top: 6.4rem; }
+  .quick-landing .hslide[data-s="0"] { flex: 1; display: flex; }
+  .quick-landing .hslide[data-s="0"] .wrap { display: flex; flex-direction: column; align-items: flex-start; }
+  .quick-landing .hslide[data-s="0"] h1 { margin-top: auto; }
+  .quick-landing .hslide[data-s="0"] .row { margin-top: auto; }
   /* As large as the black column allows: "Where dogs" must stay on one line. */
   .quick-landing .hslide[data-s="0"] h1 { font-size: clamp(3.6rem, min(calc((43vw - max(var(--gut), 50vw - 640px) - 2.5rem) / 3.95), 15.5svh), 8.4rem); }
   .quick-landing .hslide[data-s="0"] h1 .ln { white-space: nowrap; }

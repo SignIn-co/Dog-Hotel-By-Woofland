@@ -5875,7 +5875,7 @@
 ],
 [
 "p",
-"Boarding &amp; Hotel"
+"Boarding &amp; Hotel, outside peak season"
 ],
 [
 "table",
@@ -5885,16 +5885,41 @@
 "Fee"
 ],
 [
-"7–2 days before check-in",
+"More than 7 days before check-in",
+"Free"
+],
+[
+"7–3 days before check-in",
 "50% of total booking"
 ],
 [
-"Within 2 days / no-show",
-"Fully charged"
+"Less than 3 days before check-in / no-show",
+"100% of total booking"
 ],
 [
 "After check-in (early pick-up)",
 "No refund — unused days are forfeited"
+]
+]
+],
+[
+"p",
+"Boarding &amp; Hotel, peak season (15 December to 15 January)"
+],
+[
+"table",
+[
+[
+"When you cancel",
+"Fee"
+],
+[
+"On or before 30 November",
+"30% cancellation fee"
+],
+[
+"After 30 November",
+"100% — non-refundable. With a valid reason, we add credit to your account"
 ]
 ]
 ],
