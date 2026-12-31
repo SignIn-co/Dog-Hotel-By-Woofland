@@ -51,6 +51,8 @@ export const POST:APIRoute=async({request,url})=>{
       submissionValues.fileUpload_1 = [{
         fileId: savedFile.id,
         displayName: savedFile.displayName || filename,
+        // The staff email and Jungle Chief only get a link to the file when its address is sent too.
+        url: `https://static.wixstatic.com/media/${savedFile.id}`,
         fileType: file.type
       }];
     }
