@@ -80,7 +80,8 @@ def booking_page(dhead, g):
         {pills("dogN_vaccinated", "Fully vaccinated?", yes_no)}
         {field("dogN_health", "Any allergies or health conditions?", 'maxlength="500"', wide=True, area=True, required=False)}
       </div><button class="tlink rmdog" type="button">Remove this dog</button></fieldset>'''
-    return dhead("Free trial", 'Book your <span class="it">free trial.</span>', g["TRIAL"]) + f'''
+    return dhead("Free trial", 'Book your <span class="it">free trial.</span>', g["TRIAL"], cls="dphoto",
+                 photo=("/img/space.webp", "A Woofland team member meeting dogs on the daycare floor")) + f'''
 <section class="gsec gtop" id="book"><div class="wrap">
   <form class="qgrid bform" id="bookForm" method="post" aria-label="Book a free assessment and trial" novalidate>
     <div class="qleft">
@@ -140,9 +141,12 @@ def build(g):
         n = 1 if len(w) < 4 or len(w[-1]) > 7 else 2
         return " ".join(w[:-n]) + ' <span class="it">' + " ".join(w[-n:]) + "</span>" if len(w) > 1 else w[0]
 
-    def dhead(crumb, h1, lead="", note="", cls=""):
-        return f'''<section class="dhead {cls}"><div class="wrap"><div class="crumb"><a href="/">Woofland</a> / {crumb}</div>
-  <h1 class="display">{h1}</h1>{f'<p class="lead">{lead}</p>' if lead else ""}{f'<p class="dmeta">{note}</p>' if note else ""}</div></section>'''
+    def dhead(crumb, h1, lead="", note="", cls="", photo=None):
+        text = f'''<div class="crumb"><a href="/">Woofland</a> / {crumb}</div>
+  <h1 class="display">{h1}</h1>{f'<p class="lead">{lead}</p>' if lead else ""}{f'<p class="dmeta">{note}</p>' if note else ""}'''
+        if photo:   # on computers, a photo fills the space beside the words
+            text = f'<div>{text}</div><figure><img src="{photo[0]}" alt="{photo[1]}" loading="lazy" decoding="async"></figure>'
+        return f'<section class="dhead {cls}"><div class="wrap">{text}</div></section>'
 
     def cards(cs):
         cell = lambda c: f'''<div class="cell"><div class="k">{html.escape(c[1])}</div><div><h3>{html.escape(arrow(c[2]))}</h3><p>{fill(c[3])}</p></div></div>'''

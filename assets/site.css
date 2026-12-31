@@ -1012,3 +1012,12 @@ html[data-theme=light] .brand img { content: url(/img/logo2.webp); }
   .quick-landing .hslide[data-s="0"] h1 { font-size: clamp(3.6rem, min(calc((43vw - max(var(--gut), 50vw - 640px) - 2.5rem) / 3.95), 15.5svh), 8.4rem); }
   .quick-landing .hslide[data-s="0"] h1 .ln { white-space: nowrap; }
 }
+
+/* Page tops with a photo beside the words. The columns match the booking form below, so the photo lines up with the yellow card.
+   Phones go straight to the form. */
+.dphoto figure { display: none; margin: 0; }
+@media (min-width: 901px) {
+  .dphoto .wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); }
+  .dphoto figure { display: block; position: relative; min-height: 20rem; border-radius: 28px; overflow: hidden; background: var(--char); }
+  .dphoto figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
+}
