@@ -156,7 +156,7 @@ def voucher_page(dhead):
   <div class="bdone" id="vDone" hidden><h2 class="display" tabindex="-1" id="vDoneTitle"></h2><div class="lead" id="vDoneText"></div></div>
 </div></section>
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">How it <span class="it">works.</span></h2></div>
-  <div class="gpanel"><ul class="one"><li>Every dog can use the voucher once. If you have two dogs, both get ${v["off"]} off.</li><li>It’s for daycare, Monday to Friday, until {v["until"]}.</li><li>Have a session card? This day is invoiced on its own, so you keep all your sessions.</li><li>Your confirmation and invoice come by email as usual, with the voucher taken off.</li><li>The voucher can’t be used for the dog hotel or exchanged for cash.</li><li>Days fill up, so choose yours early.</li></ul></div></div></div></section>'''
+  <div class="gpanel"><ul class="one"><li>Every dog can use the voucher once. If you have two dogs, both get ${v["off"]} off.</li><li>It’s for daycare, Monday to Friday, until {v["until"]}.</li><li>Have a session card? This day is invoiced on its own, so you keep all your sessions.</li><li>Your invoice comes by email as usual, with the voucher taken off.</li><li>The voucher can’t be used for the dog hotel or exchanged for cash.</li><li>Days fill up, so choose yours early.</li></ul></div></div></div></section>'''
 
 def build(g):
     OUT, LIVE, SITE, PRODUCTION, WIX = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"], g["WIX"]

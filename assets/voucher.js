@@ -144,7 +144,7 @@ form.addEventListener("change", (event) => {
 function done(results) {
   const at = (state) => results.filter((d) => d.state === state), names = (list) => and(list.map((d) => d.dog));
   const booked = at("booked"), checking = at("checking"), used = at("used"), lines = [];
-  if (booked.length) lines.push(`${names(booked)} ${booked.length > 1 ? "are" : "is"} coming to daycare on ${long(booked[0].day)}, with $${OFF} off${booked.length > 1 ? " each" : ""}. Your confirmation and invoice will come by email.`);
+  if (booked.length) lines.push(`${names(booked)} ${booked.length > 1 ? "are" : "is"} coming to daycare on ${long(booked[0].day)}, with $${OFF} off${booked.length > 1 ? " each" : ""}. Your invoice will come by email.`);
   if (checking.length) lines.push(`We’re checking the details for ${names(checking)}. Our team will contact you soon to confirm ${long(checking[0].day)}.`);
   for (const dog of used) lines.push(`${dog.dog} has already used this voucher, for ${long(dog.day)}. To change the day, please ${CALL}.`);
   $("vDoneTitle").innerHTML = booked.length ? 'You’re <span class="it">booked in.</span>' : checking.length ? 'We’ve got <span class="it">your request.</span>' : 'Already <span class="it">booked.</span>';
