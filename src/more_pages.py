@@ -128,8 +128,8 @@ VOUCHER = {"offer": "january", "off": 20, "until": "Friday 29 January"}
 def voucher_page(dhead):
     v = VOUCHER
     dog = field("dogN", "Another dog’s name", 'type="text" autocomplete="off" maxlength="80" data-dog')
-    return dhead("Daycare voucher", f'${v["off"]} off a day <span class="it">at daycare.</span>',
-                 f'Happy New Year from all of us. Choose a daycare day in January and we’ll take ${v["off"]} off for each of your dogs.', cls="dphoto",
+    return dhead("Daycare voucher", f'${v["off"]} daycare <span class="it">gift.</span>',
+                 f'Happy 2027 from us all at Woofland. To wish your pup a happy new year, we are gifting ${v["off"]} towards a daycare booking by the end of January. Don’t miss out, make your booking now.', cls="dphoto",
                  photo=("/img/play3.webp", "Dogs playing with a Woofland team member at daycare")) + f'''
 <section class="gsec gtop" id="voucher"><div class="wrap">
   <form class="qgrid bform" id="voucherForm" method="post" aria-label="Book a daycare day with your voucher" data-offer="{v["offer"]}" data-off="{v["off"]}" novalidate>
@@ -156,7 +156,7 @@ def voucher_page(dhead):
   <div class="bdone" id="vDone" hidden><h2 class="display" tabindex="-1" id="vDoneTitle"></h2><div class="lead" id="vDoneText"></div></div>
 </div></section>
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">How it <span class="it">works.</span></h2></div>
-  <div class="gpanel"><ul class="one"><li>Every dog can use the voucher once. If you have two dogs, both get ${v["off"]} off.</li><li>It’s for daycare, Monday to Friday, until {v["until"]}.</li><li>Have a session card? This day is invoiced on its own, so you keep all your sessions.</li><li>Your confirmation comes by email. The invoice follows as usual, with the voucher taken off.</li><li>The voucher can’t be used for the dog hotel or exchanged for cash.</li><li>Days fill up, so choose yours early.</li></ul></div></div></div></section>'''
+  <div class="gpanel"><ul class="one"><li>Every dog can use the voucher once. If you have two dogs, both get ${v["off"]} off.</li><li>It’s for daycare, Monday to Friday, until {v["until"]}.</li><li>If you have a concession card, this booking is invoiced on its own, so your concession card won’t be charged.</li><li>Your confirmation comes by email. The invoice follows as usual, with the voucher taken off.</li><li>The voucher can’t be used for the dog hotel or exchanged for cash.</li><li>First come, first served.</li></ul></div></div></div></section>'''
 
 def build(g):
     OUT, LIVE, SITE, PRODUCTION, WIX = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"], g["WIX"]
