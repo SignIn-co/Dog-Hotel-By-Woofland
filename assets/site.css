@@ -1021,3 +1021,15 @@ html[data-theme=light] .brand img { content: url(/img/logo2.webp); }
   .dphoto figure { display: block; position: relative; min-height: 20rem; border-radius: 28px; overflow: hidden; background: var(--char); }
   .dphoto figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 45%; }
 }
+
+/* Voucher page */
+.vmore:not(:empty) { margin-top: 1.3rem; }
+.vdog .rmdog { margin-top: .5rem; }
+.bday:has(input:disabled) { cursor: not-allowed; opacity: .45; }
+.hp { position: absolute; left: -999rem; }
+#vDoneText p { margin: 0 0 1rem; }
+#voucherForm .adddog { margin-top: 1.4rem; }
+#voucher, #book { scroll-margin-top: 6rem; }
+@media (min-width: 561px) { .vrest { display: none; } }
+@media (max-width: 560px) { .vshort .bday:nth-child(n+11) { display: none; } }
+.bdate { text-wrap: balance; }

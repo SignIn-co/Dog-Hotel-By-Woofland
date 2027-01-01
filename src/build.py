@@ -82,14 +82,14 @@ def asset(name):
     return f"/assets/{name}?v=" + hashlib.sha256(open(os.path.join(ROOT, "assets", name), "rb").read()).hexdigest()[:12]
 # The two forms are written in src/forms/ and packed here, each into ONE file with everything it needs to talk to Wix inside.
 # (On 29 December 2026 a release went out without the shared wix.js, and nobody could book a trial for a day.)
-for name, kind in (("booking.js", "esm"), ("contact.js", "esm"), ("registration.js", "iife")):
+for name, kind in (("booking.js", "esm"), ("contact.js", "esm"), ("voucher.js", "esm"), ("registration.js", "iife")):
     subprocess.run([os.path.join(ROOT, "wix", "node_modules", ".bin", "esbuild"), os.path.join(ROOT, "src", "forms", name), "--bundle", "--format=" + kind, "--charset=utf8",
                     "--target=es2020", "--log-level=error", "--outfile=" + os.path.join(ROOT, "assets", name)], check=True)
 STYLES, SITE_JS = asset("site.css"), asset("site.js")
 
 def head(title, desc, path, faqs=()):
     title, desc = html.escape(title, quote=True), html.escape(desc, quote=True)
-    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION and path not in ("/404", "/thanks-gads", "/thanks-for-submitting-assesment") else '<meta name="robots" content="noindex,nofollow">'
+    robots = f'<link rel="canonical" href="{LIVE}{path}">' if PRODUCTION and path not in ("/404", "/thanks-gads", "/thanks-for-submitting-assesment", "/daycare-voucher") else '<meta name="robots" content="noindex,nofollow">'
     return f'''<!doctype html>
 <html lang="en-NZ">
 <head>
@@ -295,6 +295,7 @@ function wooflandReturningVisit() {
 CALL = "<a href=&quot;tel:0800147369&quot;>0800 147 369</a>"
 FORM_DOWN = {
     "booking": f"document.getElementById('bDays').innerHTML='<p class=&quot;bload&quot;>Online booking isn’t loading right now. Please refresh the page, or call {CALL} and we’ll book your free trial for you.</p>'",
+    "voucher": f"document.getElementById('vDays').innerHTML='<p class=&quot;bload&quot;>Online booking isn’t loading right now. Please refresh the page, or call {CALL} and we’ll book your voucher day for you.</p>'",
     "contact": f"document.querySelector('#contactForm .fstatus').innerHTML='This form isn’t loading right now. Please refresh the page, or call {CALL}.'",
 }
 
@@ -305,7 +306,7 @@ def page(name, title, desc, body, faqs=()):
         doc = doc.replace(f'<link rel="stylesheet" href="{STYLES}">', STORY_VISIT + f'\n<link rel="stylesheet" href="{STYLES}">', 1)
     if 'id="quoteForm"' in doc:
         doc = doc.replace(f'<script src="{SITE_JS}"></script>', f'<script src="{SITE_JS}"></script>\n<script src="{asset("quote.js")}"></script>', 1)
-    for form, script in (("bookForm", "booking"), ("contactForm", "contact")):
+    for form, script in (("bookForm", "booking"), ("contactForm", "contact"), ("voucherForm", "voucher")):
         if f'id="{form}"' in doc:
             doc = doc.replace(f'<script src="{SITE_JS}"></script>', f'<script src="{SITE_JS}"></script>\n<script type="module" src="{asset(script + ".js")}" onerror="{FORM_DOWN[script]}"></script>', 1)
     if 'id="reg-form"' in doc:

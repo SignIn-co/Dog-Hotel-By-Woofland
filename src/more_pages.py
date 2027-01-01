@@ -121,6 +121,43 @@ def booking_page(dhead, g):
 <section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">Before you <span class="it">come.</span></h2></div>
   <div class="gpanel"><ul class="one"><li>Dogs must be at least 12 weeks old.</li><li>Puppies must be at least two weeks past their final vaccination booster, or cleared by their vet.</li><li>Please make sure your dog’s vaccinations are up to date.</li><li>No kibble or full meal within 30 minutes before you arrive.</li><li>Give your dog the chance to pee and poo before you get here.</li><li>Please arrive on time. If you’re running late or need to change the time, call us as early as you can.</li></ul></div></div></div></section>'''
 
+# The voucher page: one page, used again for each promotion. The rules (days, amount, daily limit) live in the ops app under
+# Settings > Vouchers; change the words and "offer" here to match.
+VOUCHER = {"offer": "january", "off": 20, "until": "Friday 29 January"}
+
+def voucher_page(dhead):
+    v = VOUCHER
+    dog = field("dogN", "Another dog’s name", 'type="text" autocomplete="off" maxlength="80" data-dog')
+    return dhead("Daycare voucher", f'${v["off"]} off a day <span class="it">at daycare.</span>',
+                 f'Happy New Year from all of us. Choose a daycare day in January and we’ll take ${v["off"]} off for each of your dogs.', cls="dphoto",
+                 photo=("/img/play3.webp", "Dogs playing with a Woofland team member at daycare")) + f'''
+<section class="gsec gtop" id="voucher"><div class="wrap">
+  <form class="qgrid bform" id="voucherForm" method="post" aria-label="Book a daycare day with your voucher" data-offer="{v["offer"]}" data-off="{v["off"]}" novalidate>
+    <div class="qleft">
+      <fieldset class="bstep" id="f-day" aria-describedby="f-day-err"><legend>Choose a day</legend><div class="bdays vshort" id="vDays"><p class="bload" role="status">Loading the days&hellip;</p></div><button class="tlink bmore vrest" type="button" id="vRest" hidden>Show later days</button>{FORM_ERR.format("f-day")}</fieldset>
+      <fieldset class="bstep"><legend>About you</legend><div class="fgrid">
+        {field("your_name", "Your name", 'type="text" autocomplete="name" maxlength="100"')}
+        {field("dog1", "Your dog’s name", 'type="text" autocomplete="off" maxlength="80" data-dog')}
+        {field("email", "Email", 'type="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="250"', hint="The one you use with Woofland.")}
+        {field("phone", "Phone", 'type="tel" autocomplete="tel" maxlength="30"')}
+      </div><div class="fgrid vmore" id="vMoreDogs"></div>
+      <div class="adddog"><button class="tlink" type="button" id="vAddDog">Add another dog</button></div>
+      <p class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></p></fieldset>
+      <template id="vDogTpl"><div class="vdog">{dog}<button class="tlink rmdog" type="button">Remove this dog</button></div></template>
+    </div>
+    <div class="qcard bcardbook"><p class="qk">Your voucher</p>
+      <p class="qtotal bdate" id="vDate">Pick a day</p><p class="qroomname"><b>Dog daycare, 7 am to 7 pm</b><span>137 Wairau Road, Wairau Valley, Auckland</span></p>
+      <ul><li><span>Dogs</span><b id="vDogs">1</b></li><li><span>Off your invoice</span><b id="vOff">${v["off"]}</b></li><li><span>Last day to use it</span><b>{v["until"]}</b></li></ul>
+      <div class="qrow"><button class="btn dark" type="submit">Book this day <i></i></button></div>
+      <p class="fstatus" id="vStatus" role="alert"></p>
+      <p class="qnote">Need a hand? Call <a href="tel:0800147369">0800 147 369</a>.</p>
+      <noscript><p class="qnote">Online booking needs JavaScript. Please call <a href="tel:0800147369">0800 147 369</a> to book.</p></noscript></div>
+  </form>
+  <div class="bdone" id="vDone" hidden><h2 class="display" tabindex="-1" id="vDoneTitle"></h2><div class="lead" id="vDoneText"></div></div>
+</div></section>
+<section class="gsec"><div class="wrap"><div class="ghead"><div><h2 class="display">How it <span class="it">works.</span></h2></div>
+  <div class="gpanel"><ul class="one"><li>Every dog can use the voucher once. If you have two dogs, both get ${v["off"]} off.</li><li>It’s for daycare, Monday to Friday, until {v["until"]}.</li><li>Have a session card? This day is invoiced on its own, so you keep all your sessions.</li><li>Your confirmation and invoice come by email as usual, with the voucher taken off.</li><li>The voucher can’t be used for the dog hotel or exchanged for cash.</li><li>Days fill up, so choose yours early.</li></ul></div></div></div></section>'''
+
 def build(g):
     OUT, LIVE, SITE, PRODUCTION, WIX = g["OUT"], g["LIVE"], g["SITE"], g["PRODUCTION"], g["WIX"]
     BOOK, REGISTER, LOGIN = g["BOOK"], g["REGISTER"], g["LOGIN"]
@@ -368,6 +405,7 @@ def build(g):
     if WIX:   # pages that only exist on the Wix website
         out("booking-calendar/dog-assessment-trial-session", "Book a Free Dog Assessment & Trial | Woofland Auckland",
             "Choose a time for your dog’s free assessment and trial at Woofland, 137 Wairau Road, Wairau Valley, Auckland. Book online in a few minutes.", booking_page(dhead, g))
+        out("daycare-voucher", "Your Daycare Voucher | Woofland", "Choose a daycare day at Woofland and use your voucher.", voucher_page(dhead))   # for clients, from our email: not in the menu or on Google
         page("404", "Page not found | Woofland Dog Daycare & Hotel", "This page has moved or no longer exists.", dhead("Page not found", 'This page has <span class="it">wandered off.</span>', "It may have moved or no longer exists. These are the pages people look for most.") +
             '<section class="gsec gtop"><div class="wrap"><nav class="glinks" aria-label="Popular pages"><a href="/dog-daycare">Dog daycare</a><a href="/dog-boarding">Dog hotel</a><a href="/booking-pricing">Prices</a><a href="' + BOOK + '">Book a free trial</a><a href="/client-login">Client login</a><a href="/contact-woofland">Contact us</a></nav></div></section>' + cta())
 
