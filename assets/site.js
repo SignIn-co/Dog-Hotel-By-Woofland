@@ -285,7 +285,7 @@ var navY=0,T0=performance.now(),HP=-1,lastNow=T0;
 function frame(now){rafId=0;var lag=false;
   var t=(now-T0)/1000;S.y=window.scrollY||0;S.sy=reduce?S.y:lerp(S.sy,S.y,.11);if(Math.abs(S.y-S.sy)<.05)S.sy=S.y;
   S.svel=lerp(S.svel,clamp((S.y-S.sy)/120,-1.5,1.5),.2);if(Math.abs(S.svel)<.002)S.svel=0;var vh=S.vh,vw=S.vw;
-  if(nav){if(S.y>navY+6&&S.y>vh*.5)nav.classList.add('hide');else if(S.y<navY-6)nav.classList.remove('hide');navY=S.y}
+  if(nav){if(S.y>navY+6&&S.y>vh*.5)nav.classList.add('hide');else if(S.y<navY-6)nav.classList.remove('hide');navY=S.y;nav.classList.toggle('solid',S.y>(hero&&M.hero?M.hero.t+M.hero.h-90:24))}
   mouse.x=lerp(mouse.x,mouse.tx,.05);mouse.y=lerp(mouse.y,mouse.ty,.05);
   if(fine&&cur)cur.style.transform='translate3d('+mouse.px+'px,'+mouse.py+'px,0)';
 
