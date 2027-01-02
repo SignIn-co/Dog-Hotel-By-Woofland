@@ -518,8 +518,8 @@ daycare = phero("Dog Daycare", "Dog Daycare &middot; North Shore, Auckland", '<s
   <p class="lead" style="margin:1rem 0 0">Looking for overnight stays? <a class="tlink" href="/dog-boarding#rooms">See hotel prices</a></p>
   <div class="prices">
     <div class="price"><div class="k">One-off</div><h3>Single day</h3><div class="amt">${CASUAL_DAY}<small>per day</small></div><p>A full day of supervised play, socialising and rest.</p></div>
-    <div class="price"><div class="k">5 sessions</div><h3>5-session pack</h3><div class="amt">${PACK_5}<small>per day</small></div><p>${5 * PACK_5} in total. Valid for 90 days. ${5 * VAN_5} including transport (${VAN_5} per day).</p></div>
-    <div class="price top"><div class="k">Most popular</div><h3>10-session pack</h3><div class="amt">${PACK_10}<small>per day</small></div><p>${10 * PACK_10} in total. Use within 180 days. ${10 * VAN_10} including transport (${VAN_10} per day).</p></div>
+    <div class="price"><div class="k">5 sessions</div><h3>5-session pack</h3><div class="amt">${PACK_5}<small>per day</small></div><p>${5 * PACK_5} in total. Use within 3 months. ${5 * VAN_5} including transport (${VAN_5} per day).</p></div>
+    <div class="price top"><div class="k">Most popular</div><h3>10-session pack</h3><div class="amt">${PACK_10}<small>per day</small></div><p>${10 * PACK_10} in total. Use within 6 months. ${10 * VAN_10} including transport (${VAN_10} per day).</p></div>
     <div class="price"><div class="k">Best value</div><h3>20-session pack</h3><div class="amt">${PACK_20}<small>per day</small></div><p>${20 * PACK_20} in total, or ${20 * VAN_20:,} including pick-up and drop-off (${VAN_20} per day). Use within 6 months. Our lowest pack rate.</p></div>
   </div>
   <div class="note" id="transport"><b>Woof Van pick-up and drop-off.</b> North Shore, Dairy Flat, Riverhead, Kumeu, Coatesville, Hobsonville and Westgate: ${DAYCARE_ONE_WAY} each way, or included in a session pack with transport. Huapai, Massey, Ponsonby and Grey Lynn: please contact us for fees. Silverdale, Auckland CBD or any surrounding suburb: <a href="#contact">contact us</a> for a quote. {TRANSPORT_FEE}</div>
