@@ -688,7 +688,7 @@ h1 .eyebrow::before{width:1.8rem;height:3px;border-radius:2px;background:var(--m
 @media (min-width:901px){
  .quick-landing .hstage{padding:7rem 0 clamp(3.5rem,9vh,6.5rem)}
  .quick-landing .hframe{left:43%}
- .quick-landing .hfall{background-position:100% 50%}
+ .quick-landing .hfall{background-position:66% 50%}
  .quick-landing .hslide[data-s="0"] .wrap>*{max-width:calc(43vw - max(var(--gut),50vw - 640px) - 2.5rem)}
  .quick-landing .hslide[data-s="0"] h1{font-size:clamp(4rem,8vw,8.6rem)}
  .quick-landing .proof{white-space:normal;flex-wrap:wrap}
