@@ -286,7 +286,7 @@ function wooflandReturningVisit() {
   if (quick) document.documentElement.classList.add('quick-landing');
   const first = document.createElement('link');
   first.rel = 'preload'; first.as = 'image'; first.fetchPriority = 'high';
-  first.href = quick ? (small ? '/img/land-m.webp' : '/img/hero2.webp') : (small ? '/img/humspr-m.webp' : '/img/humspr.webp');
+  first.href = quick ? (small ? '/img/golden-m.webp' : '/img/golden.webp') : (small ? '/img/humspr-m.webp' : '/img/humspr.webp');
   document.head.append(first);
 })();
 </script>"""
@@ -365,7 +365,7 @@ STRIP = "".join(f'<figure><img src="{M(k)}" alt="A Woofland dog at daycare" load
 HOME_CTA = cta('Ready to treat your dog to a place <span class="it">they\'ll love?</span>', "Book now and let the fun begin at Woofland, where dogs are dogs.")
 home = f'''
 <div class="loader" id="loader"><div class="in2"><img src="/img/logo3-dark.webp" alt=""><b id="lcount">0</b><div class="lbar"><i id="lbar"></i></div></div></div>
-<section class="hero" id="hero" aria-label="Woofland" data-src="/img/hero2.webp,/img/hero2.webp,/img/hero3-4.webp" data-src-m="/img/hero2-p.webp,/img/hero2-p.webp,/img/hero3-p-4.webp" data-land-m="/img/land-m.webp" data-fy="0.5,0.5,0.5">
+<section class="hero" id="hero" aria-label="Woofland" data-src="/img/golden.webp,/img/golden.webp,/img/hero3-4.webp" data-src-m="/img/golden-p.webp,/img/golden-p.webp,/img/hero3-p-4.webp" data-land-m="/img/golden-m.webp" data-fy="0.5,0.5,0.5">
   <div class="hstage">
     <div class="hframe" id="hframe"><div class="hfall" id="hfall"></div><canvas id="gl" aria-hidden="true"></canvas><div class="hshade"></div></div>
     <div class="hill" id="hill" aria-hidden="true"><div class="hsun"></div><div class="hring"></div></div>
